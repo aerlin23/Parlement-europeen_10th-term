@@ -113,9 +113,9 @@ test('mode nuit : contraste des fiches de députés et retour au mode clair',asy
 });
 
 const isolationCases = {
-  official: { path: '/', version: '380', contrast: './css/directory-night-contrast.css?v=374' },
-  older: { path: '/preview-v362/', version: '362', contrast: null },
-  tester: { path: '/preview-v364/', version: '364', contrast: './css/directory-night-contrast.css?v=364' }
+  official: { path: '/', contrast: './css/directory-night-contrast.css?v=374' },
+  older: { path: '/preview-v362/', contrast: null },
+  tester: { path: '/preview-v364/', contrast: './css/directory-night-contrast.css?v=364' }
 };
 
 for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'official']]) {
@@ -123,7 +123,7 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
     test.setTimeout(180000);
     const cacheNames = new Map();
     for (const name of order) {
-      const { path, version, contrast } = isolationCases[name];
+      const { path, contrast } = isolationCases[name];
       const route = path + 'index.html';
       const expected = await request.get(route);
       expect(expected.ok()).toBe(true);
@@ -132,11 +132,27 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
       expect(await response.text()).toBe(await expected.text());
       expect(await page.evaluate(() => document.querySelector('link[href*="directory-night-contrast"]')?.getAttribute('href') ?? null)).toBe(contrast);
       await page.waitForFunction(path => navigator.serviceWorker.controller?.scriptURL === new URL(path + 'sw.js', location.origin).href, path);
-      const cacheName = await page.evaluate(async ({ path, version }) => {
-        const prefix = path === '/' ? 'pe-pwa-v' + version + '-' : 'pe-preview-v' + version + '-';
-        return (await caches.keys()).find(key => key.startsWith(prefix) && key.endsWith('-core'));
-      }, { path, version });
-      expect(cacheName).toBeTruthy();
+      const activeVersion = await page.evaluate(() => new Promise(resolve => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = ({ data }) => {
+          channel.port1.close();
+          resolve(data.version);
+        };
+        navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+      }));
+      expect(activeVersion).toMatch(/^pe-pwa-v\d+$/);
+      const keys = await page.evaluate(() => caches.keys());
+      let cacheName;
+      if (path === '/') {
+        cacheName = activeVersion + '-core';
+        expect(keys).toContain(cacheName);
+      } else {
+        const preview = path.split('/')[1];
+        expect(activeVersion).toBe(preview.replace('preview-', 'pe-pwa-'));
+        const matches = keys.filter(key => key.startsWith('pe-' + preview + '-') && key.endsWith('-core'));
+        expect(matches).toHaveLength(1);
+        cacheName = matches[0];
+      }
       cacheNames.set(path, cacheName);
     }
 
