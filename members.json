@@ -3046,13 +3046,13 @@
   },
   {
     "id": "256945",
-    "name": "Irmhild BOẞDORF",
+    "name": "Irmhild BOSSDORF",
     "country": "Germany",
     "role": "",
     "strasbourg": "",
     "brussels": "",
     "coordinator": "",
-    "membershipCheckedAt": "2026-11-06",
+    "membershipCheckedAt": "2026-12-03",
     "lastName": "BOẞDORF",
     "headOfDelegation": false,
     "coordinators": [],
@@ -3064,7 +3064,7 @@
     "genderCheckedAt": "2026-11-06",
     "group": "ESN",
     "groupLabel": "Europe of Sovereign Nations Group",
-    "membershipSource": "https://www.europarl.europa.eu/meps/en/full-list/xml",
+    "membershipSource": "https://data.europarl.europa.eu/api/v2/meps/show-current?format=application%2Fld%2Bjson",
     "committees": [
       {
         "code": "REGI",
