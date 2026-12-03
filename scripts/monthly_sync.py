@@ -4,6 +4,7 @@ Preserves curated committee roles and other metadata for existing members.
 Fails closed when the source format is unexpected; never empties the directory.
 """
 import json
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,11 +41,23 @@ def text(node, *names):
                 return child.text.strip()
     return ""
 
-def fetch_xml():
+def fetch_xml(attempts=4, wait=20):
+    """Download the official list, retrying: the EP site sometimes answers with an empty body."""
     request=Request(SOURCE,headers={"User-Agent":"Mozilla/5.0 (compatible; EuropeanParliamentDirectory/1.0)","Accept":"application/xml,text/xml;q=0.9,*/*;q=0.5"})
-    with urlopen(request,timeout=65) as response:
-        data=response.read(8_000_000)
-    return ET.fromstring(data)
+    last=None
+    for attempt in range(1,attempts+1):
+        try:
+            with urlopen(request,timeout=65) as response:
+                data=response.read(8_000_000)
+            if not data.strip():
+                raise ValueError("empty response from the European Parliament site")
+            return ET.fromstring(data)
+        except Exception as error:
+            last=error
+            print(f"Attempt {attempt}/{attempts} failed: {error}",flush=True)
+            if attempt<attempts:
+                time.sleep(wait*attempt)
+    raise RuntimeError(f"Official MEP list unavailable after {attempts} attempts ({last}); existing data left unchanged")
 
 def read_official(root):
     rows=[]
