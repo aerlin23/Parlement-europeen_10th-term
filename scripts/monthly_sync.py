@@ -11,6 +11,9 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 SOURCE = "https://www.europarl.europa.eu/meps/en/full-list/xml"
+# Backup source (EP Open Data portal), used when the XML list answers empty.
+OPEN_DATA = "https://data.europarl.europa.eu/api/v2/meps/show-current?format=application%2Fld%2Bjson"
+OPEN_DATA_GROUPS = {"PPE","S&D","PfE","ECR","Renew","Verts/ALE","The Left","ESN","NI"}
 MEMBERS = Path("members.json")
 COUNTRIES = {
  "BE":"Belgium","BG":"Bulgaria","CZ":"Czechia","DK":"Denmark","DE":"Germany",
@@ -41,7 +44,7 @@ def text(node, *names):
                 return child.text.strip()
     return ""
 
-def fetch_xml(attempts=4, wait=20):
+def fetch_xml(attempts=3, wait=15):
     """Download the official list, retrying: the EP site sometimes answers with an empty body."""
     request=Request(SOURCE,headers={"User-Agent":"Mozilla/5.0 (compatible; EuropeanParliamentDirectory/1.0)","Accept":"application/xml,text/xml;q=0.9,*/*;q=0.5"})
     last=None
@@ -77,15 +80,49 @@ def read_official(root):
         if country not in COUNTRIES.values():
             raise ValueError("Unknown country for "+mid+": "+country)
         rows.append({"id":mid,"name":name,"country":country,"group":group})
+    return check_roster(rows)
+
+def check_roster(rows):
     if not 680<=len(rows)<=735:
         raise ValueError("Unexpected MEP count: "+str(len(rows))+"; source may have changed")
     if len({x["id"] for x in rows})!=len(rows):
         raise ValueError("Duplicate IDs in official data")
     return rows
 
+def read_open_data(payload):
+    rows=[]
+    for item in payload.get("data") or []:
+        mid=str(item.get("identifier") or "").strip()
+        name=str(item.get("label") or "").strip()
+        code=str(item.get("api:country-of-representation") or "").strip().upper()
+        group=str(item.get("api:political-group") or "").strip()
+        if not mid.isdigit() or not name:
+            continue
+        country=COUNTRIES.get(code)
+        if country is None:
+            raise ValueError("Unknown country for "+mid+": "+code)
+        if group not in OPEN_DATA_GROUPS:
+            raise ValueError("Unknown political group for "+mid+": "+group)
+        rows.append({"id":mid,"name":name,"country":country,"group":group})
+    return check_roster(rows)
+
+def fetch_open_data():
+    request=Request(OPEN_DATA,headers={"User-Agent":"Vademecum-PE-Data-Check/1.0","Accept":"application/ld+json, application/json;q=0.9"})
+    with urlopen(request,timeout=65) as response:
+        data=response.read(65_000_000)
+    return read_open_data(json.loads(data))
+
+def load_official():
+    """Official XML list first; EP Open Data as a backup. Returns (rows, source)."""
+    try:
+        return read_official(fetch_xml()),SOURCE
+    except Exception as error:
+        print("XML list unavailable, trying EP Open Data:",error,flush=True)
+    return fetch_open_data(),OPEN_DATA
+
 def main():
     current=json.loads(MEMBERS.read_text(encoding="utf-8"))
-    official=read_official(fetch_xml())
+    official,source=load_official()
     old={str(m["id"]):m for m in current}
     before=set(old)
     after={m["id"] for m in official}
@@ -113,7 +150,7 @@ def main():
             }
         if item!=old.get(mid):
             # Only refreshed members get the new source/date (keeps hand-curated sources).
-            item["membershipSource"]=SOURCE
+            item["membershipSource"]=source
             item["membershipCheckedAt"]=now
         updated.append(item)
     # Keep the existing order (no noisy diff); newcomers are inserted alphabetically.
