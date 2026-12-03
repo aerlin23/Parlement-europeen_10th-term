@@ -111,10 +111,19 @@ def main():
                 "role":"","coordinators":[],"committees":[],
                 "parliamentaryFunctions":[]
             }
-        item["membershipSource"]=SOURCE
-        item["membershipCheckedAt"]=now
+        if item!=old.get(mid):
+            # Only refreshed members get the new source/date (keeps hand-curated sources).
+            item["membershipSource"]=SOURCE
+            item["membershipCheckedAt"]=now
         updated.append(item)
-    updated.sort(key=lambda m:(m.get("lastName") or m["name"]).casefold())
+    # Keep the existing order (no noisy diff); newcomers are inserted alphabetically.
+    position={str(m["id"]):i for i,m in enumerate(current)}
+    kept=sorted((m for m in updated if m["id"] in position),key=lambda m:position[m["id"]])
+    for item in (m for m in updated if m["id"] not in position):
+        key=(item.get("lastName") or item["name"]).casefold()
+        at=next((i for i,m in enumerate(kept) if (m.get("lastName") or m["name"]).casefold()>key),len(kept))
+        kept.insert(at,item)
+    updated=kept
     result={
       "checkedAt":now,"total":len(updated),
       "newMembers":[{"id":m["id"],"name":m["name"]} for m in official if m["id"] in additions],
@@ -123,9 +132,9 @@ def main():
       "scope":"Current roster, names, countries and political groups. Committee positions and functions unchanged pending official cross-check."
     }
     Path("monthly-sync-report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    serialized=json.dumps(updated,ensure_ascii=False,separators=(",",":"))
-    if serialized!=MEMBERS.read_text(encoding="utf-8").strip():
-        MEMBERS.write_text(serialized+"\n",encoding="utf-8")
+    # Only the date of the check changed? Leave members.json untouched.
+    if updated!=current:
+        MEMBERS.write_text(json.dumps(updated,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":
