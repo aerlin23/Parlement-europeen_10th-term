@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-20",
+  "updated": "2026-12-07",
   "description": "Coordinateurs des groupes politiques au sein des commissions. Sources propres aux commissions privilégiées; les nominations historiques sont signalées et ne constituent pas une preuve de mandat actuel.",
   "entries": [
     {
@@ -356,15 +356,6 @@
     {
       "id": "22858",
       "committee": "LIBE",
-      "group": "Renew",
-      "role": "coordinator",
-      "source": "https://www.reneweuropegroup.eu/president-and-bureau",
-      "sourceDate": "2026-11-13",
-      "sourceStatus": "published-roster"
-    },
-    {
-      "id": "214839",
-      "committee": "PECH",
       "group": "Renew",
       "role": "coordinator",
       "source": "https://www.reneweuropegroup.eu/president-and-bureau",
@@ -1247,15 +1238,6 @@
     {
       "id": "256976",
       "committee": "EMPL",
-      "group": "Renew",
-      "role": "deputy-coordinator",
-      "source": "https://www.reneweuropegroup.eu/president-and-bureau",
-      "sourceDate": "2026-11-13",
-      "sourceStatus": "published-roster"
-    },
-    {
-      "id": "214839",
-      "committee": "ENVI",
       "group": "Renew",
       "role": "deputy-coordinator",
       "source": "https://www.reneweuropegroup.eu/president-and-bureau",

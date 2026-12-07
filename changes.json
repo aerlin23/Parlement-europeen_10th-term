@@ -1,8 +1,16 @@
 {
   "schemaVersion": 1,
-  "updatedManually": "2026-11-20",
+  "updatedManually": "2026-12-07",
   "notice": "Historique éditorial, dates des événements distinctes de la date de mise à jour. Sources à vérifier avant tout usage institutionnel.",
   "items": [
+    {
+      "date": "2026-12-03",
+      "category": "deputes",
+      "kind": "Départ du Parlement",
+      "name": "Emma Ytterell",
+      "description": "Fin de mandat de la députée suédoise du groupe Renew Europe.",
+      "source": "https://www.europarl.europa.eu/meps/fr/214839/EMMA_YTTERELL/history/10"
+    },
     {
       "date": "2026-11-17",
       "category": "groupes",
