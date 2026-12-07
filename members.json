@@ -27079,48 +27079,6 @@
     "committeesCheckedAt": "2026-11-06"
   },
   {
-    "id": "214839",
-    "name": "Emma YTTERELL",
-    "lastName": "Ytterell",
-    "country": "Sweden",
-    "group": "Renew",
-    "groupLabel": "Renew Europe Group",
-    "gender": "FEMALE",
-    "genderSource": "https://data.europarl.europa.eu/api/v2/meps/show-current",
-    "genderCheckedAt": "2026-11-06",
-    "membershipSource": "https://www.europarl.europa.eu/meps/en/full-list/xml",
-    "membershipCheckedAt": "2026-11-06",
-    "role": "",
-    "coordinators": [],
-    "committees": [
-      {
-        "code": "ENVI",
-        "status": "MEMBER",
-        "position": "MEMBER"
-      },
-      {
-        "code": "ITRE",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
-      },
-      {
-        "code": "AGRI",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
-      },
-      {
-        "code": "PECH",
-        "status": "MEMBER",
-        "position": "MEMBER"
-      }
-    ],
-    "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
-    "headOfDelegation": true,
-    "headSource": "https://www.reneweuropegroup.eu/our-parties",
-    "headCheckedAt": "2026-11-14"
-  },
-  {
     "id": "256955",
     "name": "Maria ZACHARIA",
     "lastName": "Zacharia",
