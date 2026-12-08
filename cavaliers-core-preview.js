@@ -58,10 +58,14 @@ function splitFull(value){
 function orderSchema(cells){
  const h=cells.map(norm),qty=h.findIndex(x=>/^(?:qt|qte|qty|quantite|quantity|quantities|nb|nbre|nombre|copies|exemplaires|nombre d['’ ]?exemplaires|nombre de cavaliers|nb cavaliers|number of nameplates|no\. of nameplates|nameplates? quantity|quantity of nameplates)\s*:?$/.test(x));
  if(qty<0)return null;
- const label=h.findIndex(x=>/^(?:names?\s*(?:or|\/|and|&|ou)\s*(?:institutions?|organi[sz]ations?|services?|functions?)|nom\s*(?:ou|\/|et)\s*(?:institution|organisation|service)|personne ou institution|person or institution|participant \/ service|participants?|names?|noms?|nameplates?|text on (?:the )?nameplates?|wording|libelle|intitule|cavaliers?)\b/.test(x));
+ let label=h.findIndex(x=>/^(?:names?\s*(?:or|\/|and|&|ou)\s*(?:institutions?|organi[sz]ations?|services?|functions?)|nom\s*(?:ou|\/|et)\s*(?:institution|organisation|service)|personne ou institution|person or institution|participant \/ service|participants?|names?|noms?|nameplates?|text on (?:the )?nameplates?|wording|libelle|intitule|cavaliers?)\b/.test(x));
  const first=h.findIndex(x=>/^prenom\s*\/\s*first name\s*\/\s*institution/.test(x)),last=h.findIndex(x=>/^nom\s*\/\s*last name/.test(x)),title=h.findIndex(x=>/^titre\s*\/\s*title/.test(x));
  // Liste « Prénom | Nom » avec une quantité : laisser l'import nominatif classique séparer prénom et nom.
  if(first<0&&h.some(x=>/^(?:prenoms?|first ?names?|given names?|forenames?)$/.test(x)))return null;
+ // Colonne des noms sans titre utile (« Room SPINELLI… DATE… ») : celle qui suit la quantité,
+ // si la ligne d'en-tête annonce aussi une colonne « Fonction / Function » (ou n'a que 2–3 colonnes).
+ if(label<0&&first<0){const fn=h.findIndex(x=>/^(?:fonctions?|functions?|role)\b/.test(x)),filled=h.filter(Boolean).length,next=qty+1;
+  if(next<h.length&&next!==fn&&(fn>=0||filled<=3)&&!/^(?:fonctions?|functions?|role|remarks?|comments?|remarques?)\b/.test(h[next]))label=next}
  return label>=0||first>=0?{qty,label,first,last,title}:null;
 }
 const genericAliases={'reserved':'RÉSERVÉ','legal service':'SERVICE JURIDIQUE','european commission':'COMMISSION EUROPÉENNE','commission europeenne':'COMMISSION EUROPÉENNE','council of the european union':'CONSEIL DE L’UNION EUROPÉENNE','dg com':'DIRECTION GÉNÉRALE COMMUNICATION','dg comm':'DIRECTION GÉNÉRALE COMMUNICATION','eeas':'SEAE','european court of auditors':'COUR DES COMPTES EUROPÉENNE','european economic and social committee':'COMITÉ ÉCONOMIQUE ET SOCIAL EUROPÉEN'};
@@ -127,6 +131,8 @@ function inspectOrder(matrix){
   const add=(text,count=q,detail='',reason='',from='')=>{const row=institutionalRow(text);if(detail)row[2]=detail;const item={...rec,row,quantity:count};if(!Number.isInteger(count)||count<1||count>100)review.push({...item,quantity:1,reason:'Quantité à vérifier'});else if(reason)review.push({...item,reason});else accepted.push(from&&mapKey(row.slice(1,3).filter(Boolean).join(' '))!==mapKey(from)?{...item,mapped:from}:item)};
   const group=norm(label).match(/set of (\d+) nameplates per each political group/);
   if(!group&&/^(?:\d+\s+)?(?:nameplates?\s+)?(?:per|for)\s+(?:each\s+)?political\s+groups?$|^par\s+groupe\s+politique$/.test(norm(label))&&Number.isInteger(q)&&q>=1&&q<=12){for(const g of ['EPP','S&D','PfE','ECR','RENEW','GREENS/EFA','THE LEFT','ESN'])add(g,q,'','',label);continue}
+  // « POLITICAL GROUPS » × 8 (ou 16…) : un jeu de cavaliers par groupe politique.
+  if(!group&&/^(?:(?:the|all)\s+)?political\s+groups$|^(?:les\s+|tous les\s+)?groupes\s+politiques$/.test(norm(label))&&Number.isInteger(q)&&q>=8&&q%8===0){for(const g of ['EPP','S&D','PfE','ECR','RENEW','GREENS/EFA','THE LEFT','ESN'])add(g,q/8,'','',label);continue}
   if(group){const n=Number(group[1]);if(q===n*8){for(const g of ['EPP','S&D','PfE','ECR','RENEW','GREENS/EFA','THE LEFT','ESN'])add(g,n,'','',label)}else add(label,q,'','Consigne de groupe à vérifier');continue}
   const generic=genericAliases[norm(label)];
   if(generic){add(generic,q,'','',label);continue}

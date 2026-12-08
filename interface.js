@@ -198,8 +198,11 @@ function applyGroupTheme(){
    const printDialog=document.createElement('dialog');
    printDialog.className='vf-group-print-dialog';
    printDialog.setAttribute('aria-labelledby','vfGroupPrintHeading');
-   printDialog.innerHTML='<form method="dialog"><h2 id="vfGroupPrintHeading">Imprimer le groupe</h2><button value="cavaliers">Imprimer les cavaliers</button><button value="vademecum">Imprimer le Vademecum</button><button value="cancel">Annuler</button></form>';
+   printDialog.innerHTML='<form method="dialog"><button class="vf-dialog-close" value="cancel" aria-label="Fermer" title="Fermer">×</button><h2 id="vfGroupPrintHeading">Imprimer le groupe</h2><button value="cavaliers">Imprimer les cavaliers</button><button value="vademecum">Imprimer le Vademecum</button><button value="cancel">Annuler</button></form>';
+   if(!document.getElementById('vfDialogCloseStyle')){const st=document.createElement('style');st.id='vfDialogCloseStyle';st.textContent='.vf-group-print-dialog form{position:relative}.vf-group-print-dialog .vf-dialog-close{position:absolute;top:-6px;right:-6px;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;font:400 30px/1 Arial,sans-serif;cursor:pointer}.vf-group-print-dialog .vf-dialog-close:hover,.vf-group-print-dialog .vf-dialog-close:focus-visible{background:rgba(128,128,128,.18)}.vf-group-print-dialog h2{padding-right:40px}';document.head.append(st)}
    document.body.append(printDialog);
+   // Toucher à côté de la fenêtre la ferme (iPhone).
+   printDialog.addEventListener('click',event=>{if(event.target!==printDialog)return;const r=printDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)printDialog.close()});
    groupAction.addEventListener('click',event=>{
     if(!GROUP_THEMES[field('group')])return;
     event.preventDefault();event.stopImmediatePropagation();

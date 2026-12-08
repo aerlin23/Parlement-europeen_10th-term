@@ -16,7 +16,7 @@ const errors=[];
 const warnings=[];
 const check=(condition,message)=>{if(!condition)errors.push(message)};
 const unique=arr=>new Set(arr).size===arr.length;
-check(Array.isArray(members)&&members.length===720,'La liste doit comporter 720 députés');
+check(Array.isArray(members)&&members.length>=680&&members.length<=720,'La liste doit comporter entre 680 et 720 députés (sièges vacants possibles)');
 const ids=members.map(m=>String(m.id));
 check(unique(ids),'Identifiants de députés dupliqués');
 const byId=new Map(members.map(m=>[String(m.id),m]));

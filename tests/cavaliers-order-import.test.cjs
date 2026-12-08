@@ -29,4 +29,8 @@ assert.ok(!classic.order);assert.deepEqual(classic.accepted[0].row.slice(0,2),['
 // Puces et numéros de liste collés dans l'encadré vert : ignorés, le prénom vient après.
 for(const [line,expected] of [['•\tJosé Gutiérrez','J. GUTIÉRREZ'],['•\tKristian Johansson Kalzén','K. JOHANSSON KALZÉN'],['- Anna Kowalska','A. KOWALSKA'],['1. Jean-Pierre DUPONT','J. P. DUPONT']]){const x=core.analyze(line);assert.equal(x.accepted.length,1,line);assert.equal(core.display(x.accepted[0]),expected)}
 assert.deepEqual(core.quantityPrefix('• 2 x PRESSE'),{value:'PRESSE',quantity:2,explicit:true});
+// Colonne des noms titrée par la salle/l'horaire (demande MG India) et « POLITICAL GROUPS » × 8.
+const room=core.inspectSheet([['Qt','Room SPINELLI 3E3 (INTA - INDIA)\r\nDATE: 10/12/2026','FONCTION / FUNCTION\r\nFor our information only.'],[1,'C. MAESTRE','CHAIR, MEP (S&D)'],[1,'V. MARZÀ IBÁÑEZ','MEP (Greens)'],['','',''],[6,'EUROPEAN COMMISSION',''],[8,'POLITICAL GROUPS',''],[2,'EEAS','']],[]);
+assert.ok(room.order);assert.equal(room.review.length,0);
+assert.deepEqual(shown(room.accepted),['1 C. MAESTRE','1 V. MARZÀ IBÁÑEZ','6 COMMISSION EUROPÉENNE','1 EPP','1 S&D','1 PFE','1 ECR','1 RENEW','1 VERTS/ALE','1 THE LEFT','1 ESN','2 SEAE']);
 console.log('Secretariat order import checked');
