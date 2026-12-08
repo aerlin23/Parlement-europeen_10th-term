@@ -14,6 +14,7 @@ function analyze(text){const accepted=[],rejected=[],seen=new Set();for(const ra
 if(header(cells)||/^(prenom|first name)\s+(nom|surname|last name)/u.test(n)){reason='En-tête'}
 else if(/^(?:pause|dejeuner|lunch|agenda|participants?|delegation|total|a confirmer|tbc|absent|excuse|coffee break|meeting|reunion|fin de reunion)(?:\s|$)/u.test(n)||/\d{1,2}[:h]\d{2}/u.test(strip(raw))||!/[\p{L}]/u.test(raw)){reason='Commentaire / horaire'}
 else if(par||!strip(raw)){reason='Commentaire entre parenthèses';recover=false}
+else if(institutionLine(raw)){accepted.push(institutionalRow(strip(raw)));continue}
 else if(/\b(?:a confirmer|tbc|tentative|absent|excuse)\b/u.test(n)){reason='À vérifier';recover=true}
 else if(cells.length>5||!name.test(r[0])||!name.test(r[1])){reason='À vérifier';recover=true}
 else {const key=[...r.slice(0,2)].map(v=>v.normalize('NFC').toLocaleLowerCase('fr')).join('\0');if(seen.has(key)){reason='Doublon';recover=true}else seen.add(key)}
@@ -196,5 +197,25 @@ function quantityPrefix(value){
  return {value:m[2].trim(),quantity:Number(m[1]),explicit:/^\d+\s*[x×]/i.test(s)};
 }
 
-return {strip,institutionalRow,orderSchema,inspectOrder,quantityPrefix,cleanName,initials,display,parse,analyze,excelRows,header,inspectSheet,detectHeader,splitFull,memberIndex};
+// Ligne seule (encadré vert) qui est un intitulé connu ou collectif : « EUROPEAN COMMISSION », « EEAS », « INTA SECRETARIAT ».
+function institutionLine(raw){
+ if(/[\t|]/.test(raw))return false;
+ const label=strip(raw);if(!label||/\d/.test(label))return false;
+ if(mapKey(institutionalRow(label).slice(1,3).filter(Boolean).join(' '))!==mapKey(label))return true;
+ const words=label.split(/\s+/u);
+ return words.length<=8&&words.some(w=>collectiveWord.test(norm(w)));
+}
+// Liste copiée depuis Excel (« quantité ⇥ intitulé ⇥ fonction ») et collée dans l'encadré vert :
+// même traitement que l'import du fichier. Renvoie null si le texte n'a pas cette forme.
+function orderPaste(text){
+ const rows=String(text??'').split(/\r?\n/u).filter(l=>l.trim()).map(l=>l.split('\t').map(c=>c.trim()));
+ // Colonnes « Prénom | Nom » : laisser l'analyse classique séparer prénom et nom.
+ if(rows.some(c=>c.some(x=>/^(?:prenoms?|first ?names?|given names?|forenames?)$/.test(norm(x)))))return null;
+ const start=rows.findIndex(c=>c.length>=2&&/^\d{1,3}$/.test(c[0])&&c[1]);
+ if(start<0)return null;
+ const matrix=[['Qty','Name']];
+ for(const c of rows.slice(start)){if(orderSchema(c))continue;matrix.push(c.length>=2&&/^(?:\d{1,3})?$/.test(c[0])?[c[0],c[1]]:['',c.join(' ')])}
+ return inspectOrder(matrix);
+}
+return {strip,institutionalRow,institutionLine,orderPaste,orderSchema,inspectOrder,quantityPrefix,cleanName,initials,display,parse,analyze,excelRows,header,inspectSheet,detectHeader,splitFull,memberIndex};
 });
