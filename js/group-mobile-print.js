@@ -112,7 +112,46 @@
   }
   return new Blob([await pdf.save()],{type:'application/pdf'});
  }
+ // Aperçu des cavaliers sous la barre d'impression : 1re page de chaque PDF, rendue au fil du défilement.
+ const PDFJS_URL='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',PDFJS_WORKER='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+ let pdfjsLoader;
+ function loadPdfjs(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(pdfjsLoader)return pdfjsLoader;
+  pdfjsLoader=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=PDFJS_URL;s.async=true;s.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(Error('Lecteur PDF indisponible'));s.onerror=()=>reject(Error('Lecteur PDF indisponible'));document.head.appendChild(s)}).then(lib=>{lib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;return lib}).catch(e=>{pdfjsLoader=null;throw e});
+  return pdfjsLoader;
+ }
+ function showCavalierPreviews(list,page){
+  const doc=page.document,grid=doc.querySelector('main.print-grid');
+  if(!grid)return;
+  grid.className='vf-cav-grid';grid.setAttribute('aria-label','Aperçu des cavaliers');
+  let queue=Promise.resolve();
+  const render=(member,box)=>{queue=queue.then(async()=>{
+   if(page.closed)return;
+   try{
+    const lib=await loadPdfjs(),response=await fetch('./cavaliers/'+encodeURIComponent(member.id)+'.pdf');
+    if(!response.ok)throw Error('PDF');
+    const pdf=await lib.getDocument({data:new Uint8Array(await response.arrayBuffer()),isEvalSupported:false}).promise;
+    try{
+     const p=await pdf.getPage(1),base=p.getViewport({scale:1}),viewport=p.getViewport({scale:520/base.width}),canvas=document.createElement('canvas');
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+     await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+     const img=doc.createElement('img');img.alt='Cavalier de '+member.name;img.src=canvas.toDataURL('image/png');box.replaceWith(img);
+    }finally{await pdf.destroy()}
+   }catch(e){box.textContent='Aperçu indisponible'}
+  })};
+  const Observer=page.IntersectionObserver||window.IntersectionObserver;
+  const observer=Observer?new Observer(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);render(entry.target.vfMember,entry.target)}},{rootMargin:'400px'}):null;
+  for(const member of list){
+   const tile=doc.createElement('figure');tile.className='vf-cav-tile';
+   const box=doc.createElement('div');box.className='vf-cav-wait';box.textContent='Chargement…';box.vfMember=member;
+   const caption=doc.createElement('figcaption');caption.textContent=member.name;
+   tile.append(box,caption);grid.append(tile);
+   if(observer)observer.observe(box);else render(member,box);
+  }
+ }
  window.vfGroupMobilePrint=function({list,heading,page,cavaliers=false}){
+  if(cavaliers)showCavalierPreviews(list,page);
   const button=page.document.getElementById('vfGroupMobilePrint');
   const status=page.document.getElementById('vfGroupPrintStatus');
   if(!button||!status)return;

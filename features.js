@@ -56,7 +56,7 @@ async function printCavalier(m){
   const info=document.createElement('small');info.textContent='Préparation du PDF…';info.style.cssText='line-height:1.4;overflow-wrap:anywhere';
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copier l’adresse Mobile Print';copy.style.cssText='padding:7px;font-size:12px';
   const guide=document.createElement('a');guide.href='https://mfd.europarl.europa.eu/pdf/mobile-printing-qsg_en.pdf';guide.target='_blank';guide.rel='noopener';guide.textContent='Guide officiel';
-  const notes=document.createElement('small');notes.style.cssText='line-height:1.4;color:#607585';notes.textContent='Mail professionnel : badge puis Secure print. Mail personnel : code reçu par mail puis Job Code. ';
+  const notes=document.createElement('small');notes.style.cssText='line-height:1.4;color:#607585';notes.textContent='Envoyé depuis ton adresse du Parlement (@europarl.europa.eu) : pas besoin de code, badge puis Secure print. Depuis une adresse personnelle : code reçu par e-mail puis Job Code. ';
   let file,objectUrl;
   fetch(url.href).then(async r=>{if(!r.ok)throw Error('PDF');const b=await r.blob();if(!(await b.slice(0,5).text()).startsWith('%PDF-'))throw Error('PDF');if(!dialog.isConnected)return;file=new File([b],filename,{type:'application/pdf'});objectUrl=URL.createObjectURL(file);download.href=objectUrl;send.disabled=false;info.textContent='Choisissez votre messagerie et collez l’adresse Mobile Print dans le destinataire.'}).catch(()=>{info.textContent='PDF indisponible pour le partage. Essayez de télécharger le cavalier.'});
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(email);copy.textContent='Adresse copiée'}catch{window.prompt('Copier l’adresse :',email)}};
@@ -70,7 +70,7 @@ async function printCavalier(m){
 window.vademecumCardShare=m=>{
  const button=document.createElement('button');
  button.type='button';button.className='vf-share-icon';
- button.textContent='↗';button.title='Partager la fiche de '+m.name;button.setAttribute('aria-label',button.title);
+ button.style.padding="3px";button.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg>';button.title='Partager la fiche de '+m.name;button.setAttribute('aria-label',button.title);
  button.addEventListener('click',()=>share(m.name+' · Vademecum PE',internalUrl(m)));
  const actions=document.createElement('span');actions.className='vf-card-actions';
  const printer=document.createElement('button');printer.type='button';printer.className='vf-print-icon';printer.title='Imprimer le cavalier de '+m.name;printer.setAttribute('aria-label',printer.title);
