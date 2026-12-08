@@ -9,12 +9,22 @@ function initials(s){return cleanName(s).split(/\s+/u).filter(Boolean).map(w=>w.
 function display(r){if(!r[0]&&r[1])return strip(r[1]).toLocaleUpperCase('fr');return [initials(r[0]),cleanName(r[1]).toLocaleUpperCase('fr')].filter(Boolean).join(' ')}
 // Puces et numéros de liste collés depuis Word/Outlook (« • », « - », « 1. », « a) ») : ignorés en début de ligne.
 const unbullet=s=>String(s??'').replace(/^\s*(?:[•·◦▪▫‣⁃●○■□►▶➢➤✓✔*]+|\d{1,3}[.)](?!\d)|[a-z][)]|[\p{Pd}]+(?=\s))\s*/u,'');
-function parse(line){line=unbullet(line);const cells=line.split(line.includes('\t')?'\t':'|');if(cells.length>1)return [cleanName(cells[0]),cleanName(cells[1]),...cells.slice(2,5).map(strip)].concat(['','','']).slice(0,5);const words=cleanName(line).split(' ');return [words.shift()||'',words.join(' '),'','','']}
+// Fonction placée après le nom (« Sophie Martin | Présidente », « Sophie Martin, Présidente »).
+const functionWord=/^(?:(?:vice|deputy|co)[- ]?)?(?:president|presidente|chair|chairman|chairwoman|chairperson|directeur|directrice|director|chef|cheffe|head|secretaire|secretary|ambassad|ministre|minister|commissaire|commissioner|depute|mep|membre|member|rapporteur|coordinat|conseill|advis|expert|porte[- ]parole|spokes|questeur|quaestor|administrat|assistant|attache|consul|maire|mayor|senat|professeur|professor|docteur|doctor|ceo|founder|fondat|manager|responsable|charge|officer|delegue|delegate|observat|invite|guest|interprete|juriste|team leader|general|generale|adjoint|adjointe|senior|junior|policy|legal|head of|desk|hou|hod|hos|dg|ddg)\b/;
+function nameWithFunction(name,fn){
+ const n=strip(name),f=strip(fn);
+ if(!n||!f||n.split(/\s+/).length<2||n.split(/\s+/).length>5||/\d/.test(n)||!functionWord.test(norm(f)))return null;
+ const [first,last]=splitFull(n);return first&&last?[cleanName(first),cleanName(last),f]:null;
+}
+function parse(line){line=unbullet(line);const cells=line.split(line.includes('\t')?'\t':'|');
+ if(cells.length>1){const named=nameWithFunction(cells[0],cells[1]);if(named)return [...named,...cells.slice(2,4).map(strip)].concat(['','','']).slice(0,5)}
+ else{const m=line.match(/^(.+?)\s*(?:,|\s[\p{Pd}]\s|\s*[–—]\s*)\s*(.+)$/u),named=m&&nameWithFunction(m[1],m[2]);if(named)return [...named,'',''].slice(0,5)}
+ if(cells.length>1)return [cleanName(cells[0]),cleanName(cells[1]),...cells.slice(2,5).map(strip)].concat(['','','']).slice(0,5);const words=cleanName(line).split(' ');return [words.shift()||'',words.join(' '),'','','']}
 function analyze(text){const accepted=[],rejected=[],seen=new Set();for(const raw of String(text).split(/\r?\n/u).map(unbullet)){if(!raw.trim())continue;const cells=raw.split(raw.includes('\t')?'\t':'|');const n=norm(strip(raw)),r=parse(raw);let reason='',recover=false;const par=/^\s*[(（].*[)）]\s*$/u.test(raw);const candidate=r;
 if(header(cells)||/^(prenom|first name)\s+(nom|surname|last name)/u.test(n)){reason='En-tête'}
 else if(/^(?:pause|dejeuner|lunch|agenda|participants?|delegation|total|a confirmer|tbc|absent|excuse|coffee break|meeting|reunion|fin de reunion)(?:\s|$)/u.test(n)||/\d{1,2}[:h]\d{2}/u.test(strip(raw))||!/[\p{L}]/u.test(raw)){reason='Commentaire / horaire'}
 else if(par||!strip(raw)){reason='Commentaire entre parenthèses';recover=false}
-else if(institutionLine(raw)){accepted.push(institutionalRow(strip(raw)));continue}
+else if(institutionLine(raw)&&!(r[0]&&r[2])){accepted.push(institutionalRow(strip(raw)));continue}
 else if(/\b(?:a confirmer|tbc|tentative|absent|excuse)\b/u.test(n)){reason='À vérifier';recover=true}
 else if(cells.length>5||!name.test(r[0])||!name.test(r[1])){reason='À vérifier';recover=true}
 else {const key=[...r.slice(0,2)].map(v=>v.normalize('NFC').toLocaleLowerCase('fr')).join('\0');if(seen.has(key)){reason='Doublon';recover=true}else seen.add(key)}

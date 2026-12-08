@@ -38,4 +38,7 @@ for(const [line,expected] of [['EUROPEAN COMMISSION','COMMISSION EUROPÉENNE'],[
 const pasted=core.orderPaste('Qt\t"Room SPINELLI 3E3\nDATE: 10/12/2026"\tFONCTION / FUNCTION\n1\tC. MAESTRE\tCHAIR, MEP (S&D)\n\n6\tEUROPEAN COMMISSION\t\n8\tPOLITICAL GROUPS\t\n2\tEEAS\t');
 assert.deepEqual(shown(pasted.accepted),['1 C. MAESTRE','6 COMMISSION EUROPÉENNE','1 EPP','1 S&D','1 PFE','1 ECR','1 RENEW','1 VERTS/ALE','1 THE LEFT','1 ESN','2 SEAE']);
 assert.equal(core.orderPaste('José Gutiérrez\nAnna Kowalska'),null);assert.equal(core.orderPaste('Qté\tPrénom\tNom\n2\tAnna\tKowalska'),null);
+// Nom suivi de la fonction : prénom / nom séparés, fonction sur la 2e ligne du cavalier.
+for(const [line,expected] of [['Sophie Martin | Présidente',['Sophie','Martin','Présidente']],['Sophie Martin\tPrésidente',['Sophie','Martin','Présidente']],['Sophie Martin, Présidente',['Sophie','Martin','Présidente']],['Sophie Martin - Vice-présidente de la commission AFET',['Sophie','Martin','Vice-présidente de la commission AFET']],['Delphine COLARD | HoU',['Delphine','COLARD','HoU']],['Sophie | Martin',['Sophie','Martin','']],['Jean Pierre | Dupont',['Jean Pierre','Dupont','']]]){const x=core.analyze(line);assert.equal(x.accepted.length,1,line);assert.deepEqual(x.accepted[0].slice(0,3),expected,line)}
+assert.equal(core.display(core.analyze('Sophie Martin | Présidente').accepted[0]),'S. MARTIN');
 console.log('Secretariat order import checked');
