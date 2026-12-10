@@ -4,6 +4,7 @@ Preserves curated committee roles and other metadata for existing members.
 Fails closed when the source format is unexpected; never empties the directory.
 """
 import json
+import re
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -112,6 +113,23 @@ def fetch_open_data():
         data=response.read(65_000_000)
     return read_open_data(json.loads(data))
 
+def fetch_member_email(mid):
+    """Use the published mailbox on the individual EP Open Data record."""
+    url=f"https://data.europarl.europa.eu/api/v2/meps/{mid}"
+    request=Request(url,headers={"Accept":"application/ld+json, application/json"})
+    with urlopen(request,timeout=12) as response:
+        records=json.load(response).get("data",[])
+    for record in records:
+        if str(record.get("identifier"))!=mid:
+            continue
+        addresses=record.get("hasEmail",[])
+        for value in addresses if isinstance(addresses,list) else [addresses]:
+            if isinstance(value,str):
+                address=value.removeprefix("mailto:").lower()
+                if re.fullmatch(r"[a-z0-9._+'-]+@europarl\.europa\.eu",address):
+                    return address
+    return ""
+
 def load_official():
     """Official XML list first; EP Open Data as a backup. Returns (rows, source)."""
     try:
@@ -148,6 +166,13 @@ def main():
                 "role":"","coordinators":[],"committees":[],
                 "parliamentaryFunctions":[]
             }
+        if not item.get("email") or (mid in old and item["name"]!=old[mid]["name"]):
+            try:
+                address=fetch_member_email(mid)
+                if address:
+                    item["email"]=address
+            except (OSError,ValueError) as error:
+                print(f"Official email lookup failed for {mid}: {error}",flush=True)
         if item!=old.get(mid):
             # Only refreshed members get the new source/date (keeps hand-curated sources).
             item["membershipSource"]=source

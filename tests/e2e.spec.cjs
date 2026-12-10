@@ -415,3 +415,28 @@ test('PDF de groupe : sélection exacte, copies et PDF global inchangé',async({
  await expect(page.locator('#readyCount')).toHaveText('4');
  await expect(all).toHaveCount(4);
 });
+test('objet oublié : le brouillon contient le destinataire, l’objet et le message',async({page},testInfo)=>{
+ await page.goto('/index.html');
+ await page.getByRole('button',{name:/Écrire à Maravillas ABADÍA JOVER/}).click();
+ const dialog=page.getByRole('dialog',{name:/Objet oublié/});
+ const email='maravillas.abadiajover@europarl.europa.eu';
+ const primary=dialog.getByRole('link',{name:/Ouvrir le brouillon/});
+ const href=await primary.getAttribute('href');
+ const android=testInfo.project.name==='chromium-mobile',ios=testInfo.project.name==='webkit-mobile';
+ if(android)expect(href).toMatch(/#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com\.boxer\.email;end$/);
+ const url=new URL(href);
+ if(ios){
+  expect(url.protocol).toBe('awemailclient:');
+  expect(url.searchParams.get('kAWEmailClientEmailTo')).toBe(email);
+ }else{
+  expect(url.protocol).toBe(android?'intent:':'mailto:');
+  expect(url.pathname).toBe(email);
+ }
+ expect(url.searchParams.get(ios?'kAWEmailClientEmailSubject':'subject')).toBe('Objet oublié / Forgotten item');
+ const body=url.searchParams.get(ios?'kAWEmailClientEmailBody':'body');
+ expect(body).toContain('Bonjour Madame ABADÍA JOVER,');
+ expect(body).toContain('Dear Ms ABADÍA JOVER,');
+ await dialog.getByRole('button',{name:'Fermer'}).click();
+ await page.goto('/index.html#objet-oublie-257043');
+ await expect(dialog).toContainText(email);
+});
