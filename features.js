@@ -108,7 +108,11 @@ function mailDialog(m){
     sharing.catch(e=>{if(e?.name!=='AbortError'){copyMailText(MAIL_SUBJECT+'\n\n'+mailBody(m));help.textContent='Partage impossible : le message est copié, colle-le dans un nouveau mail.'}});
    };
    copy.onclick=async()=>{copy.textContent=(await copyMailText(address))?'Adresse copiée':'Copie impossible'};
-   panel.append(to,open,help,copy);
+   // Le menu Partager ne sait pas remplir « À ». Si l'app est ouverte dans Chrome professionnel,
+   // le lien mailto reste dans le profil pro et ouvre la messagerie avec l'adresse déjà remplie.
+   const direct=document.createElement('a');direct.href=mailto;direct.textContent='Brouillon avec l’adresse déjà remplie';
+   const directHelp=document.createElement('small');directHelp.textContent='Marche si l’app est ouverte dans Chrome professionnel (icône avec mallette).';
+   panel.append(to,open,help,copy,direct,directHelp);
   }else{
    const open=document.createElement('a');open.href=mailto;open.textContent='Ouvrir le brouillon';open.style.cssText=primary;
    panel.append(to,open);
