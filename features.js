@@ -67,11 +67,24 @@ async function printCavalier(m){
  document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
 }
+const MAIL_SUBJECT='Objet oublié / Forgotten item';
+const mailBody=m=>`Bonjour ${m.name},\n\nun objet vous appartenant a été retrouvé. Merci de contacter l'Unité des huissiers.\n\nHello ${m.name},\n\nan item belonging to you has been found. Please contact the Ushers Unit.`;
+const savedMepEmail=id=>{try{const v=JSON.parse(localStorage.getItem('vf-mep-emails')||'{}')[String(id)];return typeof v==='string'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?v:''}catch{return ''}};
+async function copyMailText(text){
+ try{await navigator.clipboard.writeText(text);return true}catch{}
+ try{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch{return false}
+}
 window.vademecumCardShare=m=>{
  const button=document.createElement('button');
- button.type='button';button.className='vf-share-icon';
- button.style.padding="3px";button.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg>';button.title='Partager la fiche de '+m.name;button.setAttribute('aria-label',button.title);
- button.addEventListener('click',()=>share(m.name+' · Vademecum PE',internalUrl(m)));
+ button.type='button';button.className='vf-share-icon vf-mail-icon';
+ button.style.padding="3px";button.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>';button.title='Écrire à '+m.name+' (objet oublié)';button.setAttribute('aria-label',button.title);
+ button.addEventListener('click',async()=>{
+  const address=savedMepEmail(m.id);
+  if(address){location.href='mailto:'+address+'?subject='+encodeURIComponent(MAIL_SUBJECT)+'&body='+encodeURIComponent(mailBody(m));return}
+  window.open(`https://www.europarl.europa.eu/meps/fr/${m.id}/_/home`,'_blank','noopener');
+  const ok=await copyMailText(MAIL_SUBJECT+'\n\n'+mailBody(m));
+  notify(ok?'Fiche officielle ouverte : adresse e-mail sur la fiche, message type copié.':'Fiche officielle ouverte : adresse e-mail sur la fiche.');
+ });
  const actions=document.createElement('span');actions.className='vf-card-actions';
  const printer=document.createElement('button');printer.type='button';printer.className='vf-print-icon';printer.title='Imprimer le cavalier de '+m.name;printer.setAttribute('aria-label',printer.title);
  printer.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 12h1"/></svg>';

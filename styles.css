@@ -872,10 +872,3 @@ html:not(.vf-members-ready) #grid:empty{min-height:65vh}
 .vf-group-print-dialog form{display:grid;gap:10px}
 .vf-group-print-dialog h2{margin:0 0 4px;font-size:19px}
 .vf-group-print-dialog button{min-height:44px;border:1px solid #b9c9da;border-radius:7px;background:#f1f5fb;color:#003399;cursor:pointer}
-
-/* Bouton « Objet oublié » : copie un message type et ouvre la fiche officielle. */
-.lost-item-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 12px;border:1px solid #cbdce5;border-radius:8px;background:#f7fafc;color:#315d78;font-size:13px;font-weight:600;cursor:pointer}
-.lost-item-btn:hover{background:#eaf2f7}
-.lost-item-btn:focus-visible{outline:3px solid #2457d6;outline-offset:2px}
-html.vf-night .lost-item-btn{background:#1c2b40;border-color:#3b516b;color:#dbe8f6}
-html.vf-night .lost-item-btn:hover{background:#24364f}

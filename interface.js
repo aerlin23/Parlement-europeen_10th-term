@@ -1,24 +1,3 @@
-function lostItemMessage(m){
- return `Objet : Objet oublié / Forgotten item\n\nBonjour ${m.name},\nun objet vous appartenant a été retrouvé. Merci de contacter l'Unité des huissiers.\n\nHello ${m.name},\nan item belonging to you has been found. Please contact the Ushers Unit.`;
-}
-async function copyText(text){
- try{await navigator.clipboard.writeText(text);return true}catch{}
- try{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch{return false}
-}
-function lostItemButton(m,profileUrl){
- const b=el('button','lost-item-btn');b.type='button';
- b.setAttribute('aria-label',`Objet oublié : copier un message pour ${m.name} et ouvrir sa fiche officielle`);
- b.title='Objet oublié : copie un message type et ouvre la fiche officielle pour écrire au député';
- b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 6h18v12H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="lost-item-label">Objet oublié</span>';
- b.addEventListener('click',async()=>{
-  window.open(profileUrl,'_blank','noopener');
-  const ok=await copyText(lostItemMessage(m));
-  const label=b.querySelector('.lost-item-label'),old='Objet oublié';
-  label.textContent=ok?'Message copié':'Copie impossible';b.setAttribute('role','status');
-  setTimeout(()=>{label.textContent=old;b.removeAttribute('role')},2500);
- });
- return b;
-}
 function directoryCard(m,priority=false){
  const card=el('article','card'),info=el('div','info'),name=el('a','name',m.name);
  name.href=`https://www.europarl.europa.eu/meps/fr/${m.id}/_/home`;
@@ -33,7 +12,6 @@ function directoryCard(m,priority=false){
  if(other.length)info.append(badges(m,other));
  const commissions=committeeBox(m);if(commissions)info.append(commissions);
  const share=window.vademecumCardShare?.(m);if(share)info.append(share);
- info.append(lostItemButton(m,name.href));
  
  const photoLink=el('a','portrait-link');photoLink.href=name.href;photoLink.target='_blank';photoLink.rel='noopener';
  photoLink.setAttribute('aria-label',`Ouvrir la fiche officielle de ${m.name} sur le site du Parlement européen`);
