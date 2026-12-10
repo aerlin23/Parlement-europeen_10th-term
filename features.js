@@ -68,7 +68,19 @@ async function printCavalier(m){
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
 }
 const MAIL_SUBJECT='Objet oublié / Forgotten item';
-const mailBody=m=>`Bonjour ${m.name},\n\nun objet vous appartenant a été retrouvé. Merci de contacter l'Unité des huissiers.\n\nHello ${m.name},\n\nan item belonging to you has been found. Please contact the Ushers Unit.`;
+const mepParts=m=>{const w=String(m.name||'').trim().split(/\s+/u);const cut=w.findIndex((x,i)=>i>0&&x===x.toLocaleUpperCase('fr')&&/\p{Lu}/u.test(x));return cut>0?{given:w.slice(0,cut),family:w.slice(cut)}:{given:[],family:[String(m.lastName||m.name||'').toLocaleUpperCase('fr')]}};
+const mailBody=m=>{
+ const family=mepParts(m).family.join(' '),male=m.gender==='MALE',female=m.gender==='FEMALE';
+ const fr=male?`Monsieur ${family}`:female?`Madame ${family}`:'Madame, Monsieur';
+ const en=male?`Mr ${family}`:female?`Ms ${family}`:'Sir or Madam';
+ return `Bonjour ${fr},\n\nUn objet qui vous appartient a été retrouvé. Merci de contacter l'Unité des huissiers.\n\nCordialement,\n\n---\n\nDear ${en},\n\nAn item belonging to you has been found. Please contact the Ushers Unit.\n\nKind regards,`;
+};
+const guessedMepEmail=m=>{
+ const {given,family}=mepParts(m);if(given.length!==1||family.length!==1)return '';
+ const fold=x=>x.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+ const g=fold(given[0]),f=fold(family[0]);
+ return /^[a-z]+$/.test(g)&&/^[a-z]+$/.test(f)?`${g}.${f}@europarl.europa.eu`:'';
+};
 const savedMepEmail=id=>{try{const v=JSON.parse(localStorage.getItem('vf-mep-emails')||'{}')[String(id)];return typeof v==='string'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?v:''}catch{return ''}};
 async function copyMailText(text){
  try{await navigator.clipboard.writeText(text);return true}catch{}
@@ -79,7 +91,7 @@ window.vademecumCardShare=m=>{
  button.type='button';button.className='vf-share-icon vf-mail-icon';
  button.style.padding="3px";button.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>';button.title='Écrire à '+m.name+' (objet oublié)';button.setAttribute('aria-label',button.title);
  button.addEventListener('click',async()=>{
-  const address=savedMepEmail(m.id);
+  const address=savedMepEmail(m.id)||guessedMepEmail(m);
   if(address){location.href='mailto:'+address+'?subject='+encodeURIComponent(MAIL_SUBJECT)+'&body='+encodeURIComponent(mailBody(m));return}
   window.open(`https://www.europarl.europa.eu/meps/fr/${m.id}/_/home`,'_blank','noopener');
   const ok=await copyMailText(MAIL_SUBJECT+'\n\n'+mailBody(m));
