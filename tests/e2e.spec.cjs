@@ -416,24 +416,26 @@ test('PDF de groupe : sélection exacte, copies et PDF global inchangé',async({
  await expect(all).toHaveCount(4);
 });
 test('objet oublié : le brouillon contient le destinataire, l’objet et le message',async({page},testInfo)=>{
+ const android=testInfo.project.name==='chromium-mobile';
+ // Android pro : le brouillon passe par le menu Partager (mailto est bloqué entre profils).
+ if(android)await page.addInitScript(()=>{window.__shared=[];navigator.share=d=>{window.__shared.push(d);return Promise.resolve()}});
  await page.goto('/index.html');
  await page.getByRole('button',{name:/Écrire à Maravillas ABADÍA JOVER/}).click();
  const dialog=page.getByRole('dialog',{name:/Objet oublié/});
  const email='maravillas.abadiajover@europarl.europa.eu';
- const primary=dialog.getByRole('link',{name:/Ouvrir le brouillon/});
- const href=await primary.getAttribute('href');
- const android=testInfo.project.name==='chromium-mobile',ios=testInfo.project.name==='webkit-mobile';
- if(android)expect(href).toMatch(/#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com\.boxer\.email;end$/);
- const url=new URL(href);
- if(ios){
-  expect(url.protocol).toBe('awemailclient:');
-  expect(url.searchParams.get('kAWEmailClientEmailTo')).toBe(email);
+ await expect(dialog).not.toContainText(/Boxer/);
+ let subject,body;
+ if(android){
+  await dialog.getByRole('button',{name:'Ouvrir le brouillon'}).click();
+  const shared=await page.evaluate(()=>window.__shared[0]);
+  subject=shared.title;body=shared.text;
  }else{
-  expect(url.protocol).toBe(android?'intent:':'mailto:');
+  const url=new URL(await dialog.getByRole('link',{name:'Ouvrir le brouillon'}).getAttribute('href'));
+  expect(url.protocol).toBe('mailto:');
   expect(url.pathname).toBe(email);
+  subject=url.searchParams.get('subject');body=url.searchParams.get('body');
  }
- expect(url.searchParams.get(ios?'kAWEmailClientEmailSubject':'subject')).toBe('Objet oublié / Forgotten item');
- const body=url.searchParams.get(ios?'kAWEmailClientEmailBody':'body');
+ expect(subject).toBe('Objet oublié / Forgotten item');
  expect(body).toContain('Bonjour Madame ABADÍA JOVER,');
  expect(body).toContain('Dear Ms ABADÍA JOVER,');
  await dialog.getByRole('button',{name:'Fermer'}).click();
