@@ -872,17 +872,3 @@ html:not(.vf-members-ready) #grid:empty{min-height:65vh}
 .vf-group-print-dialog form{display:grid;gap:10px}
 .vf-group-print-dialog h2{margin:0 0 4px;font-size:19px}
 .vf-group-print-dialog button{min-height:44px;border:1px solid #b9c9da;border-radius:7px;background:#f1f5fb;color:#003399;cursor:pointer}
-
-/* Fenêtre « Objet oublié » : photo, puis partage vers la messagerie. */
-.vf-mail-dialog{width:min(92vw,400px);border:1px solid #d5e1e8;border-radius:14px;padding:16px;color:#173548;background:#fff}
-.vf-mail-dialog::backdrop{background:#0008}
-.vf-mail-dialog h2{margin:0 0 6px;font-size:17px;overflow-wrap:anywhere}
-.vf-mail-to,.vf-mail-hint{margin:4px 0 10px;font-size:13px;color:#51697a;overflow-wrap:anywhere}
-.vf-mail-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;padding:0 12px;border:1px solid #cbdce5;border-radius:8px;background:#f7fafc;color:#315d78;font:600 14px Inter,Arial,sans-serif;cursor:pointer}
-.vf-mail-primary{background:#143448;color:#fff;border-color:#143448}
-.vf-mail-btn:focus-within,.vf-mail-btn:focus-visible{outline:3px solid #2457d6;outline-offset:2px}
-.vf-mail-thumb{display:block;max-width:100%;max-height:180px;margin:8px auto;border-radius:8px;object-fit:contain}
-html.vf-night .vf-mail-dialog{background:#172638;color:#e6eef7;border-color:#2c425a}
-html.vf-night .vf-mail-to,html.vf-night .vf-mail-hint{color:#9bb0c4}
-html.vf-night .vf-mail-btn{background:#1f3552;color:#dbe8f6;border-color:#3b516b}
-html.vf-night .vf-mail-primary{background:#8fb8f0;color:#0f1b29;border-color:#8fb8f0}
