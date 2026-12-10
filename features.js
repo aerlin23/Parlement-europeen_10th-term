@@ -92,7 +92,18 @@ window.vademecumCardShare=m=>{
  button.style.padding="3px";button.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>';button.title='Écrire à '+m.name+' (objet oublié)';button.setAttribute('aria-label',button.title);
  button.addEventListener('click',async()=>{
   const address=savedMepEmail(m.id)||guessedMepEmail(m);
-  if(address){location.href='mailto:'+address+'?subject='+encodeURIComponent(MAIL_SUBJECT)+'&body='+encodeURIComponent(mailBody(m));return}
+  if(address){
+   const mailto='mailto:'+address+'?subject='+encodeURIComponent(MAIL_SUBJECT)+'&body='+encodeURIComponent(mailBody(m));
+   // Téléphone pro (profil professionnel) : un lien mailto est bloqué par l'administrateur, le menu Partager ne l'est pas (comme Mobile Print).
+   if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+    const sharing=navigator.share({title:MAIL_SUBJECT,text:mailBody(m)});
+    const copied=copyMailText(address);
+    sharing.catch(e=>{if(e?.name!=='AbortError')location.href=mailto});
+    notify((await copied)?`Adresse copiée (${address}) : choisis ta messagerie et colle-la dans « À ».`:`Choisis ta messagerie et écris à ${address}.`);
+    return;
+   }
+   location.href=mailto;return;
+  }
   window.open(`https://www.europarl.europa.eu/meps/fr/${m.id}/_/home`,'_blank','noopener');
   const ok=await copyMailText(MAIL_SUBJECT+'\n\n'+mailBody(m));
   notify(ok?'Fiche officielle ouverte : adresse e-mail sur la fiche, message type copié.':'Fiche officielle ouverte : adresse e-mail sur la fiche.');
