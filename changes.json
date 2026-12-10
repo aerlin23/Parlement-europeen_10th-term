@@ -1,8 +1,19 @@
 {
   "schemaVersion": 1,
-  "updatedManually": "2026-12-07",
+  "updatedManually": "2026-12-10",
   "notice": "Historique éditorial, dates des événements distinctes de la date de mise à jour. Sources à vérifier avant tout usage institutionnel.",
   "items": [
+    {
+      "date": "2026-12-08",
+      "category": "groupes",
+      "kind": "Changement de groupe",
+      "name": "Ondřej Dostál",
+      "person": "256851",
+      "oldValue": "Non-inscrits",
+      "newValue": "Europe des nations souveraines",
+      "description": "Rejoint le groupe ESN (adhésion datée du 8 décembre par la presse tchèque).",
+      "source": "https://www.europarl.europa.eu/meps/en/256851/ONDREJ_DOSTAL/home"
+    },
     {
       "date": "2026-12-03",
       "category": "deputes",
