@@ -86,24 +86,48 @@ async function copyMailText(text){
  try{await navigator.clipboard.writeText(text);return true}catch{}
  try{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch{return false}
 }
+function mailDialog(m,address){
+ const dialog=document.createElement('dialog');dialog.className='vf-cavalier-dialog vf-mail-dialog';
+ dialog.style.cssText='max-height:85dvh;width:min(440px,92vw);padding:16px;overflow:auto;color:#223746';dialog.style.setProperty('height','fit-content','important');
+ const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:flex-start;gap:10px;margin-bottom:14px';
+ const title=document.createElement('strong');title.textContent='Objet oublié — '+m.name;title.style.cssText='font-size:16px;line-height:1.35;overflow-wrap:anywhere;flex:1';
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Fermer');close.style.cssText='font-size:22px;min-width:38px;padding:4px 10px';close.onclick=()=>dialog.close();
+ bar.append(title,close);
+ const panel=document.createElement('div');panel.style.cssText='display:grid;gap:9px;font-size:13px';
+ const send=document.createElement('button');send.type='button';send.className='vf-mail-send vf-mobile-print-send';send.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;border:0;padding:12px;border-radius:7px;font-weight:600';send.style.setProperty('background','#254b78','important');send.style.setProperty('color','white','important');
+ send.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>Écrire avec ma messagerie pro';
+ const to=document.createElement('div');to.style.cssText='padding:8px;border:1px solid #cbdce5;border-radius:7px;overflow-wrap:anywhere';
+ const copyAddress=document.createElement('button');copyAddress.type='button';copyAddress.textContent='Copier l’adresse';copyAddress.style.cssText='padding:7px;font-size:12px';
+ const copyText=document.createElement('button');copyText.type='button';copyText.textContent='Copier le message';copyText.style.cssText='padding:7px;font-size:12px';
+ const info=document.createElement('small');info.style.cssText='line-height:1.4;overflow-wrap:anywhere';
+ const text=MAIL_SUBJECT+'\n\n'+mailBody(m);
+ if(address){to.textContent='À : '+address;info.textContent='Choisis Boxer (ou ta messagerie pro) : le message est rempli, l’adresse est copiée, colle-la dans « À ».'}
+ else{to.textContent='Adresse e-mail : sur la fiche officielle du député.';info.textContent='Ouvre la fiche officielle pour l’adresse, puis écris avec ta messagerie pro : le message est rempli.';
+  const official=document.createElement('a');official.href=`https://www.europarl.europa.eu/meps/fr/${m.id}/_/home`;official.target='_blank';official.rel='noopener';official.textContent='Fiche officielle (adresse e-mail)';official.style.cssText='text-align:center;padding:7px;color:#254b78';panel.append(official)}
+ send.onclick=()=>{
+  const sharing=navigator.share({title:MAIL_SUBJECT,text});
+  if(address)copyMailText(address);
+  sharing.then(()=>dialog.close(),e=>{if(e?.name!=='AbortError'){copyMailText(text);info.textContent='Partage impossible : message copié, colle-le dans un nouveau mail.'}});
+ };
+ copyAddress.onclick=async()=>{copyAddress.textContent=(await copyMailText(address))?'Adresse copiée':'Copie impossible'};
+ copyText.onclick=async()=>{copyText.textContent=(await copyMailText(text))?'Message copié':'Copie impossible'};
+ panel.prepend(send,to);if(address)panel.append(copyAddress);panel.append(copyText,info);
+ dialog.append(bar,panel);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ dialog.showModal();
+}
 window.vademecumCardShare=m=>{
  const button=document.createElement('button');
  button.type='button';button.className='vf-share-icon vf-mail-icon';
  button.style.padding="3px";button.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>';button.title='Écrire à '+m.name+' (objet oublié)';button.setAttribute('aria-label',button.title);
  button.addEventListener('click',async()=>{
   const address=savedMepEmail(m.id)||guessedMepEmail(m);
-  if(address){
-   const mailto='mailto:'+address+'?subject='+encodeURIComponent(MAIL_SUBJECT)+'&body='+encodeURIComponent(mailBody(m));
-   // Téléphone pro (profil professionnel) : un lien mailto est bloqué par l'administrateur, le menu Partager ne l'est pas (comme Mobile Print).
-   if(navigator.share&&matchMedia('(pointer:coarse)').matches){
-    const sharing=navigator.share({title:MAIL_SUBJECT,text:mailBody(m)});
-    const copied=copyMailText(address);
-    sharing.catch(e=>{if(e?.name!=='AbortError')location.href=mailto});
-    notify((await copied)?`Adresse copiée (${address}) : choisis ta messagerie et colle-la dans « À ».`:`Choisis ta messagerie et écris à ${address}.`);
-    return;
-   }
-   location.href=mailto;return;
-  }
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  // Téléphone pro : un lien mailto ouvre « Ouvrir avec » et l'administrateur le bloque.
+  // On passe donc toujours par le menu Partager, comme Mobile Print (autorisé vers Boxer).
+  if(mobile&&navigator.share){mailDialog(m,address);return}
+  if(address){location.href='mailto:'+address+'?subject='+encodeURIComponent(MAIL_SUBJECT)+'&body='+encodeURIComponent(mailBody(m));return}
   window.open(`https://www.europarl.europa.eu/meps/fr/${m.id}/_/home`,'_blank','noopener');
   const ok=await copyMailText(MAIL_SUBJECT+'\n\n'+mailBody(m));
   notify(ok?'Fiche officielle ouverte : adresse e-mail sur la fiche, message type copié.':'Fiche officielle ouverte : adresse e-mail sur la fiche.');
