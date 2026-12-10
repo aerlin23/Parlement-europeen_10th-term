@@ -75,17 +75,12 @@ const mailBody=m=>{
  const en=male?`Mr ${family}`:female?`Ms ${family}`:'Sir or Madam';
  return `Bonjour ${fr},\n\nUn objet qui vous appartient a été retrouvé. Merci de contacter l'Unité des huissiers.\n\nCordialement,\n\n---\n\nDear ${en},\n\nAn item belonging to you has been found. Please contact the Ushers Unit.\n\nKind regards,`;
 };
-function composeLinks(m,address){
- const subject=encodeURIComponent(MAIL_SUBJECT),body=encodeURIComponent(mailBody(m).replace(/\n/g,'\r\n'));
- const draft=address+'?subject='+subject+'&body='+body;
- const mailto='mailto:'+draft;
- if(/Android/i.test(navigator.userAgent)){
-  return {mailto,boxer:'intent:'+draft+'#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.boxer.email;end'};
- }
- if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
-  return {mailto,boxer:'awemailclient://emailcompose?kAWEmailClientEmailTo='+encodeURIComponent(address)+'&kAWEmailClientEmailSubject='+subject+'&kAWEmailClientEmailBody='+body};
- }
- return {mailto};
+function composeMailto(m,address){
+ return 'mailto:'+address+'?subject='+encodeURIComponent(MAIL_SUBJECT)+'&body='+encodeURIComponent(mailBody(m).replace(/\n/g,'\r\n'));
+}
+async function copyMailText(text){
+ try{await navigator.clipboard.writeText(text);return true}catch{}
+ try{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch{return false}
 }
 function mailDialog(m){
  const dialog=document.createElement('dialog');dialog.className='vf-cavalier-dialog vf-mail-dialog';
@@ -98,23 +93,25 @@ function mailDialog(m){
  const panel=document.createElement('div');panel.style.cssText='display:grid;gap:12px;overflow-wrap:anywhere';
  const address=m.email;
  if(typeof address==='string'&&/^[a-z0-9._+'-]+@europarl\.europa\.eu$/i.test(address)){
-  const {mailto,boxer}=composeLinks(m,address);
-  const to=document.createElement('strong');to.textContent='À : '+address;
-  const open=document.createElement('a');open.href=boxer||mailto;
-  open.textContent=boxer?'Ouvrir le brouillon dans Boxer':'Ouvrir le brouillon';
-  open.style.cssText='display:block;text-align:center;padding:12px;border-radius:7px;background:#254b78!important;color:white!important;font-weight:600;text-decoration:none';
-  panel.append(to,open);
-  if(boxer){
-   const other=document.createElement('a');other.href=mailto;other.textContent='Utiliser une autre messagerie';panel.append(other);
-   if(/Android/i.test(navigator.userAgent)){
-    const help=document.createElement('small');help.textContent='Si Boxer est dans un autre profil, ouvre ce brouillon dans Chrome professionnel (icône avec mallette).';panel.append(help);
-    if(navigator.share){
-     const transfer=document.createElement('button');transfer.type='button';transfer.textContent='Partager le lien vers Chrome professionnel';
-     const link=new URL('./index.html',location.href);link.hash='objet-oublie-'+m.id;
-     transfer.onclick=async()=>{try{await navigator.share({url:link.href})}catch(error){if(error.name!=='AbortError')notify('Partage du lien indisponible.')}};
-     panel.append(transfer);
-    }
-   }
+  const mailto=composeMailto(m,address);
+  const to=document.createElement('strong');to.textContent='À : '+address;
+  const primary='display:block;width:100%;text-align:center;padding:12px;border:0;border-radius:7px;background:#254b78!important;color:white!important;font:inherit;font-weight:600;text-decoration:none';
+  // Android pro : mailto (« Ouvrir avec ») est bloqué entre profils, mais le menu Partager passe
+  // vers l'onglet Professionnel, comme Mobile Print. iPhone et ordinateur : mailto fonctionne.
+  if(/Android/i.test(navigator.userAgent)&&navigator.share){
+   const open=document.createElement('button');open.type='button';open.textContent='Ouvrir le brouillon';open.style.cssText=primary;
+   const help=document.createElement('small');help.textContent='Choisis l’onglet Professionnel puis ta messagerie. L’adresse est copiée : colle-la dans « À ».';
+   const copy=document.createElement('button');copy.type='button';copy.textContent='Copier l’adresse';
+   open.onclick=()=>{
+    const sharing=navigator.share({title:MAIL_SUBJECT,text:mailBody(m)});
+    copyMailText(address);
+    sharing.catch(e=>{if(e?.name!=='AbortError'){copyMailText(MAIL_SUBJECT+'\n\n'+mailBody(m));help.textContent='Partage impossible : le message est copié, colle-le dans un nouveau mail.'}});
+   };
+   copy.onclick=async()=>{copy.textContent=(await copyMailText(address))?'Adresse copiée':'Copie impossible'};
+   panel.append(to,open,help,copy);
+  }else{
+   const open=document.createElement('a');open.href=mailto;open.textContent='Ouvrir le brouillon';open.style.cssText=primary;
+   panel.append(to,open);
   }
  }else{
   const note=document.createElement('span');note.textContent='Adresse officielle indisponible pour cette fiche.';
