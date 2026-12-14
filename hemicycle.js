@@ -184,7 +184,7 @@ async function showSeatOnPlan(city,number=null,memberName='',memberGroup='',opti
  searchBox.hidden=false;
  searchToggle.setAttribute('aria-expanded',String(!searchBox.hidden));
  searchToggle.onclick=()=>{searchBox.hidden=!searchBox.hidden;searchToggle.setAttribute('aria-expanded',String(!searchBox.hidden));if(!searchBox.hidden)searchInput.focus()};
- const planDate=el('div','seat-plan-source-date','Plan du '+(city==='bru'?'11/11/2026':'23/11/2026'));
+ const planDate=el('div','seat-plan-source-date','Plan du '+(city==='bru'?'11/11/2026':'14/12/2026'));
  planDate.style.cssText='position:absolute;right:8px;top:8px;z-index:8;font-size:10px;line-height:1.3;color:#526575;background:#edf1f6e6;padding:2px 4px;border-radius:3px;pointer-events:none;white-space:nowrap';
  dialog.append(head,detail,citySwitch,searchBox,area,controls);if(!reuse){backdrop.append(dialog);document.body.append(backdrop)}
  const previousFocus=previous?.previousFocus||document.activeElement;
@@ -215,7 +215,7 @@ async function showSeatOnPlan(city,number=null,memberName='',memberGroup='',opti
   const positions=await getSeatMap(city);
   if(!area.isConnected)return;
   const point=overview?(city==='bru'?[597.5,537.5]:[595,527.5]):positions[number-1];
-  if(!point||!point[0]||!point[1]){area.textContent='Cette place ne possède pas de position graphique fiable sur le plan du '+(city==='bru'?'11 novembre 2026':'23 novembre 2026')+'. Consulte le plan officiel pour la vérifier.';return}
+  if(!point||!point[0]||!point[1]){area.textContent='Cette place ne possède pas de position graphique fiable sur le plan du '+(city==='bru'?'11 novembre 2026':'14 décembre 2026')+'. Consulte le plan officiel pour la vérifier.';return}
   area.replaceChildren();
   const fullView=city==='bru'?'335 350 525 375':'340 350 510 375';const svg=seatSVG('svg',{viewBox:fullView,class:'seat-map-canvas',role:'group','aria-label':'Plan interactif des sièges de '+(city==='bru'?'Bruxelles':'Strasbourg')+', place '+number+' repérée en bleu foncé'});
   svg.setAttribute('preserveAspectRatio',dialog.classList.contains('seat-map-expanded')?'xMidYMid slice':'xMidYMid meet');
@@ -488,6 +488,6 @@ function hemicycleBlock(m){
   const row=el('span','hemicycle-row');row.dataset.city=key;
   row.append(hemicycleMarker(),el('span','',label),el('span','hemicycle-number',String(seats[key])));row.setAttribute('role','button');row.tabIndex=0;row.setAttribute('aria-label',`Voir la place ${seats[key]} sur le plan de ${key==='str'?'Strasbourg':'Bruxelles'} pour ${m.name}`);row.addEventListener('click',()=>showSeatOnPlan(key,seats[key],m.name,m.group));row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showSeatOnPlan(key,seats[key],m.name,m.group)}});box.append(row);
  }
- box.title='Plans officiels du Parlement européen · Strasbourg 23/11/2026 · Bruxelles 11/11/2026';
+ box.title='Plans officiels du Parlement européen · Strasbourg 14/12/2026 · Bruxelles 11/11/2026';
  return box;
 }
