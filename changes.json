@@ -1,8 +1,17 @@
 {
   "schemaVersion": 1,
-  "updatedManually": "2026-12-10",
+  "updatedManually": "2026-12-14",
   "notice": "Historique éditorial, dates des événements distinctes de la date de mise à jour. Sources à vérifier avant tout usage institutionnel.",
   "items": [
+    {
+      "date": "2026-12-11",
+      "category": "deputes",
+      "kind": "Départ du Parlement",
+      "name": "András Gyürk",
+      "person": "23816",
+      "description": "Décès du député hongrois du Fidesz, membre du groupe PFE.",
+      "source": "https://mti.hu/nemzeti-kozlemenytar/2026/12/11/fidesz-frakcio-kozlemenye"
+    },
     {
       "date": "2026-12-08",
       "category": "groupes",

@@ -10,7 +10,7 @@
       "url": "https://www.europarl.europa.eu/sedcms/pubfile/HEMICYCLE/PLAN_BRU.pdf"
     }
   },
-  "notes": "Plan officiel Strasbourg 14/12/2026 (PDF fourni, liste nominative vérifiée, sans collision de sièges) ; Bruxelles 11/11/2026 inchangé. Les coordonnées graphiques de Strasbourg sont conservées du plan du 19/10/2026.",
+  "notes": "Plan officiel Strasbourg 14/12/2026 (PDF fourni, liste nominative vérifiée, sans collision de sièges) ; Bruxelles 11/11/2026 inchangé. Les coordonnées graphiques de Strasbourg sont conservées du plan du 19/10/2026. Sièges d’András Gyürk (décédé le 11/12/2026) libérés.",
   "seats": {
     "840": {
       "str": 401,
@@ -95,10 +95,6 @@
     "23788": {
       "str": 109,
       "bru": 115
-    },
-    "23816": {
-      "str": 439,
-      "bru": 415
     },
     "23868": {
       "str": 848,

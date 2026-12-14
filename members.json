@@ -10292,43 +10292,6 @@
     "email": "eniko.gyori@europarl.europa.eu"
   },
   {
-    "id": "23816",
-    "name": "András GYÜRK",
-    "country": "Hungary",
-    "role": "",
-    "strasbourg": "",
-    "brussels": "",
-    "coordinator": "",
-    "membershipCheckedAt": "2026-11-06",
-    "lastName": "GYÜRK",
-    "headOfDelegation": false,
-    "coordinators": [],
-    "isBureau": false,
-    "roleSource": "https://www.patriotsforeurope.eu/",
-    "roleCheckedAt": "2026-11-06",
-    "gender": "MALE",
-    "genderSource": "https://data.europarl.europa.eu/api/v2/meps/23816?format=application%2Fld%2Bjson",
-    "genderCheckedAt": "2026-11-06",
-    "group": "PfE",
-    "groupLabel": "Patriots for Europe Group",
-    "membershipSource": "https://www.europarl.europa.eu/meps/en/full-list/xml",
-    "committees": [
-      {
-        "code": "ITRE",
-        "status": "MEMBER",
-        "position": "MEMBER"
-      },
-      {
-        "code": "HOUS",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
-      }
-    ],
-    "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
-    "email": "andras.gyurk@europarl.europa.eu"
-  },
-  {
     "id": "256985",
     "name": "Michalis HADJIPANTELA",
     "lastName": "Hadjipantela",

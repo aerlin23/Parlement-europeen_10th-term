@@ -1,3 +1,7 @@
+# v419 — Décès d’András Gyürk
+
+- Retrait du député des listes actives, du quiz et des sièges attribués à Strasbourg et Bruxelles. Décès annoncé le 11 décembre 2026.
+
 # v418 — Strasbourg, 14 décembre 2026
 
 - Actualisation des 58 affectations modifiées sur le plan fourni du 14 décembre 2026. Les 719 sièges de la base sont uniques ; Bruxelles reste au 11 novembre 2026.
