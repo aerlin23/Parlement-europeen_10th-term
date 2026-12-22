@@ -200,19 +200,25 @@ test('Civilité et nom : PDF local, homonymes et original parlementaire',async({
  });
  await page.getByLabel('Importer le ZIP indexé privé').setInputFiles({name:'test.zip',mimeType:'application/zip',buffer:Buffer.from(archive,'base64')});
  const generate=async value=>{await page.locator('#paste').fill(value);await page.locator('#import').click()};
+ const note=page.locator('.official-cavalier-link');
+ const choose=name=>note.getByRole('button',{name,exact:true}).click();
+ // Une initiale ou un homonyme n'est jamais imprimé d'office : il faut confirmer.
  await generate('M. Testnom');
- await expect(page.locator('#readyCount')).toHaveText('1');
- await expect(page.locator('.official-cavalier-link')).toContainText('bibliothèque privée');
+ await expect(note).toContainText('PDF privé possible · à confirmer');
+ await choose('A. TESTNOM');
+ await expect(note).toContainText('Cavalier existant · bibliothèque privée');
  await generate('Mme Exemple');
- await expect(page.locator('#readyCount')).toHaveText('0');
- await page.getByRole('button',{name:'Paul EXEMPLE',exact:true}).click();
- await expect(page.locator('.preview svg')).toHaveAttribute('data-private-id','3');
+ await expect(note).toContainText('Plusieurs PDF privés · à confirmer');
+ await expect(note.getByRole('button',{name:'Louise EXEMPLE',exact:true})).toBeVisible();
+ await choose('Paul EXEMPLE');
+ await expect(note).toContainText('Cavalier existant · bibliothèque privée');
  await generate('M. Metsola');
- await expect(page.locator('.official-cavalier-link a')).toHaveAttribute('href',/cavaliers\/\d+\.pdf$/);
- await expect(page.locator('.entry-identity')).toContainText('Roberta METSOLA');
+ await expect(note).toContainText('Député possible · à confirmer');
+ await choose('Confirmer : Roberta METSOLA');
+ await expect(note).toContainText('PDF original du député');
+ await expect(note.locator('a')).toHaveAttribute('href',/cavaliers\/\d+\.pdf$/);
  await generate('M. Inconnaissable');
- await expect(page.locator('#readyCount')).toHaveText('0');
- await expect(page.locator('#print')).toBeDisabled();
+ await expect(note).toHaveText('Cavalier généré');
 });
 
 
