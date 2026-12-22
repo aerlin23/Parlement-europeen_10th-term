@@ -8,7 +8,7 @@ const fixture={
  '3':{name:'Pierre DUCCI'},
  '4':{name:'Rosa MESTOLA'}
 };
-for(const source of ['cavaliers-assistant-preview.js','preview-v364/cavaliers-assistant-preview.js']){
+for(const source of ['cavaliers-assistant-preview.js']){
  const code=fs.readFileSync(path.join(__dirname,'..',source),'utf8');
  const start=code.indexOf('function possibleMEPTranspositions(entries,label){');
  const end=code.indexOf('function resolveMEP(entries,names,label){',start);

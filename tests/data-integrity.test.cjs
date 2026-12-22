@@ -2,7 +2,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '..');
+const repository = path.resolve(__dirname, '..');
+// La version en ligne, puis la version de test s'il y en a une.
+for(const root of [repository, ...fs.readdirSync(repository).filter(name=>/^preview-v\d+$/.test(name)).map(name=>path.join(repository,name))]){
 const read = name => JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
 const members = read('members.json'), committees = read('committees.json'), seats = read('hemicycle-seats.json'), coordinators = read('coordinators.json'), commission = read('commission-members.json');
 const ids = new Set(members.map(m=>String(m.id)));
@@ -40,4 +42,5 @@ for(const p of ['index.html','creation-cavaliers.html','creation-cavaliers-previ
  }
  assert.ok(html.includes('./js/version-display.js'),'Missing version synchronization '+p);
 }
-console.log('PASS: '+members.length+' MEPs, '+commission.length+' commissioners, seats, committees, coordinators and PWA references.');
+console.log('PASS '+(path.relative(repository,root)||'version en ligne')+': '+members.length+' MEPs, '+commission.length+' commissioners, seats, committees, coordinators and PWA references.');
+}

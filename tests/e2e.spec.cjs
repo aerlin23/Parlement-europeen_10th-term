@@ -112,13 +112,13 @@ test('mode nuit : contraste des fiches de députés et retour au mode clair',asy
  await expect(page.locator('#directory .card .country').first()).toHaveCSS('color',lightColor);
 });
 
+const preview = require('node:fs').readdirSync(require('node:path').join(__dirname, '..')).find(name => /^preview-v\d+$/.test(name));
 const isolationCases = {
   official: { path: '/', contrast: './css/directory-night-contrast.css?v=374' },
-  older: { path: '/preview-v362/', contrast: null },
-  tester: { path: '/preview-v364/', contrast: './css/directory-night-contrast.css?v=364' }
+  tester: { path: '/' + preview + '/', contrast: './css/directory-night-contrast.css?v=374' }
 };
 
-for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'official']]) {
+for (const order of [['official', 'tester'], ['tester', 'official']]) {
   test('Coexistence PWA : ' + order.join(' → '), async ({ page, context, browserName, request }) => {
     test.setTimeout(180000);
     const cacheNames = new Map();
@@ -158,9 +158,9 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
 
     await page.goto('/home.html?person=256810#fiche', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/index\.html\?person=256810#fiche$/);
-    await page.goto('/preview-v364/home.html', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText(/VERSION DE TEST v364 — reconnaissance/)).toBeVisible();
-    await expect(page.getByText(/VERSION DE TEST v362/)).toHaveCount(0);
+    await page.goto('/' + preview + '/home.html', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('VERSION DE TEST ' + preview.replace('preview-', ''))).toBeVisible();
+    await expect(page.locator('#total')).not.toHaveText('—');
     await context.setOffline(true);
     try {
       for (const [path, name] of cacheNames) {
@@ -177,8 +177,8 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
         }
       }
       if (browserName === 'chromium') {
-        await page.goto('/preview-v364/home.html', { waitUntil: 'domcontentloaded' });
-        await expect(page.getByText(/VERSION DE TEST v364 — reconnaissance/)).toBeVisible();
+        await page.goto('/' + preview + '/home.html', { waitUntil: 'domcontentloaded' });
+        await expect(page.getByText('VERSION DE TEST ' + preview.replace('preview-', ''))).toBeVisible();
       }
     } finally {
       await context.setOffline(false);
@@ -187,7 +187,7 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
 }
 
 test('Civilité et nom : PDF local, homonymes et original parlementaire',async({page})=>{
- await page.goto('/preview-v364/creation-cavaliers-preview.html');
+ await page.goto('/' + preview + '/creation-cavaliers-preview.html');
  const archive=await page.evaluate(async()=>{
   const zip=new JSZip();
   const pdf=await PDFLib.PDFDocument.create();pdf.addPage();const bytes=await pdf.save();
@@ -200,19 +200,25 @@ test('Civilité et nom : PDF local, homonymes et original parlementaire',async({
  });
  await page.getByLabel('Importer le ZIP indexé privé').setInputFiles({name:'test.zip',mimeType:'application/zip',buffer:Buffer.from(archive,'base64')});
  const generate=async value=>{await page.locator('#paste').fill(value);await page.locator('#import').click()};
+ const note=page.locator('.official-cavalier-link');
+ const choose=name=>note.getByRole('button',{name,exact:true}).click();
+ // Une initiale ou un homonyme n'est jamais imprimé d'office : il faut confirmer.
  await generate('M. Testnom');
- await expect(page.locator('#readyCount')).toHaveText('1');
- await expect(page.locator('.official-cavalier-link')).toContainText('bibliothèque privée');
+ await expect(note).toContainText('PDF privé possible · à confirmer');
+ await choose('A. TESTNOM');
+ await expect(note).toContainText('Cavalier existant · bibliothèque privée');
  await generate('Mme Exemple');
- await expect(page.locator('#readyCount')).toHaveText('0');
- await page.getByRole('button',{name:'Paul EXEMPLE',exact:true}).click();
- await expect(page.locator('.preview svg')).toHaveAttribute('data-private-id','3');
+ await expect(note).toContainText('Plusieurs PDF privés · à confirmer');
+ await expect(note.getByRole('button',{name:'Louise EXEMPLE',exact:true})).toBeVisible();
+ await choose('Paul EXEMPLE');
+ await expect(note).toContainText('Cavalier existant · bibliothèque privée');
  await generate('M. Metsola');
- await expect(page.locator('.official-cavalier-link a')).toHaveAttribute('href',/cavaliers\/\d+\.pdf$/);
- await expect(page.locator('.entry-identity')).toContainText('Roberta METSOLA');
+ await expect(note).toContainText('Député possible · à confirmer');
+ await choose('Confirmer : Roberta METSOLA');
+ await expect(note).toContainText('PDF original du député');
+ await expect(note.locator('a')).toHaveAttribute('href',/cavaliers\/\d+\.pdf$/);
  await generate('M. Inconnaissable');
- await expect(page.locator('#readyCount')).toHaveText('0');
- await expect(page.locator('#print')).toBeDisabled();
+ await expect(note).toHaveText('Cavalier généré');
 });
 
 
