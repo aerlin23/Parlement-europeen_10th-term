@@ -112,13 +112,13 @@ test('mode nuit : contraste des fiches de députés et retour au mode clair',asy
  await expect(page.locator('#directory .card .country').first()).toHaveCSS('color',lightColor);
 });
 
+const preview = require('node:fs').readdirSync(require('node:path').join(__dirname, '..')).find(name => /^preview-v\d+$/.test(name));
 const isolationCases = {
   official: { path: '/', contrast: './css/directory-night-contrast.css?v=374' },
-  older: { path: '/preview-v362/', contrast: null },
-  tester: { path: '/preview-v364/', contrast: './css/directory-night-contrast.css?v=364' }
+  tester: { path: '/' + preview + '/', contrast: './css/directory-night-contrast.css?v=374' }
 };
 
-for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'official']]) {
+for (const order of [['official', 'tester'], ['tester', 'official']]) {
   test('Coexistence PWA : ' + order.join(' → '), async ({ page, context, browserName, request }) => {
     test.setTimeout(180000);
     const cacheNames = new Map();
@@ -158,9 +158,9 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
 
     await page.goto('/home.html?person=256810#fiche', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/index\.html\?person=256810#fiche$/);
-    await page.goto('/preview-v364/home.html', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByText(/VERSION DE TEST v364 — reconnaissance/)).toBeVisible();
-    await expect(page.getByText(/VERSION DE TEST v362/)).toHaveCount(0);
+    await page.goto('/' + preview + '/home.html', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('VERSION DE TEST ' + preview.replace('preview-', ''))).toBeVisible();
+    await expect(page.locator('#total')).not.toHaveText('—');
     await context.setOffline(true);
     try {
       for (const [path, name] of cacheNames) {
@@ -177,8 +177,8 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
         }
       }
       if (browserName === 'chromium') {
-        await page.goto('/preview-v364/home.html', { waitUntil: 'domcontentloaded' });
-        await expect(page.getByText(/VERSION DE TEST v364 — reconnaissance/)).toBeVisible();
+        await page.goto('/' + preview + '/home.html', { waitUntil: 'domcontentloaded' });
+        await expect(page.getByText('VERSION DE TEST ' + preview.replace('preview-', ''))).toBeVisible();
       }
     } finally {
       await context.setOffline(false);
@@ -187,7 +187,7 @@ for (const order of [['official', 'older', 'tester'], ['tester', 'older', 'offic
 }
 
 test('Civilité et nom : PDF local, homonymes et original parlementaire',async({page})=>{
- await page.goto('/preview-v364/creation-cavaliers-preview.html');
+ await page.goto('/' + preview + '/creation-cavaliers-preview.html');
  const archive=await page.evaluate(async()=>{
   const zip=new JSZip();
   const pdf=await PDFLib.PDFDocument.create();pdf.addPage();const bytes=await pdf.save();

@@ -53,6 +53,14 @@ Le dépôt et le site sont publics. Les onglets cachés ne constituent pas une a
 - Après une mise à jour, tester l’accueil, une recherche, les deux hémicycles, un quiz et la création d’un cavalier en mode avion.
 - Les contrôles hors ligne automatisés sont structurels ; un test réel sur appareils et navigateurs reste nécessaire.
 
+## Version de test
+Les changements sont essayés dans `preview-vN/`, publié à côté du site avec un bandeau jaune ; la version en ligne n'est pas touchée.
+Cette adresse n'est pas indexée, mais elle reste publique. Les favoris et les imports sont partagés avec la version en ligne sur un même appareil.
+
+1. `python scripts/version_test.py creer N` crée le dossier depuis la version en ligne (portraits et PDF ne sont pas copiés).
+2. Modifier les fichiers de `preview-vN/`, puis lancer `python scripts/version_test.py sceller`.
+3. Après validation, `python scripts/version_test.py promouvoir` recopie la version de test à la racine.
+
 ## Développement et publication
 1. Travailler sur une branche dédiée ; référence stable : stable-v355.
 2. Vérifier les changements de données contre les sources officielles ; ne pas publier automatiquement des corrections non relues.

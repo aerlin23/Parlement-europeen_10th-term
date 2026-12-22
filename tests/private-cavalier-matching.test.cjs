@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-for(const source of ['cavaliers-assistant-preview.js','preview-v364/cavaliers-assistant-preview.js']){
+for(const source of ['cavaliers-assistant-preview.js']){
  const code=fs.readFileSync(path.join(__dirname,'..',source),'utf8');
  const start=code.indexOf('function privateTypoCandidates(svg){');
  const end=code.indexOf('function localDB(){',start);
