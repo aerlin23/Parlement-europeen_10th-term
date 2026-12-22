@@ -1,8 +1,32 @@
 {
   "schemaVersion": 1,
-  "updatedManually": "2026-12-14",
+  "updatedManually": "2026-12-22",
   "notice": "Historique éditorial, dates des événements distinctes de la date de mise à jour. Sources à vérifier avant tout usage institutionnel.",
   "items": [
+    {
+      "date": "2026-12-16",
+      "category": "groupes",
+      "kind": "Changement de groupe",
+      "name": "Luis-Vicențiu Lazarus",
+      "person": "257118",
+      "oldValue": "Non-inscrits",
+      "newValue": "Europe des nations souveraines",
+      "description": "Rejoint le groupe ESN.",
+      "source": "https://data.europarl.europa.eu/api/v2/meps/257118"
+    },
+    {
+      "date": "2026-12-15",
+      "category": "deputes",
+      "kind": "Entrée au Parlement",
+      "name": "Svante Linusson",
+      "person": "283380",
+      "description": "Remplace Emma Ytterell (Suède).",
+      "related": {
+        "name": "Emma Ytterell",
+        "url": "https://www.europarl.europa.eu/meps/fr/214839/_/home"
+      },
+      "source": "https://data.europarl.europa.eu/api/v2/meps/283380"
+    },
     {
       "date": "2026-12-11",
       "category": "deputes",

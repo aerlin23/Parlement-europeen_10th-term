@@ -1,3 +1,9 @@
+# v420 — Svante Linusson et commissions à jour, 22 décembre 2026
+
+- Arrivée de Svante Linusson (Renew, Suède), qui remplace Emma Ytterell ; portrait provisoire, sièges non encore connus.
+- Luis-Vicențiu Lazarus passe de NI à ESN depuis le 16 décembre 2026.
+- Commissions de 17 députés corrigées d’après les données ouvertes du Parlement.
+
 # v419 — Décès d’András Gyürk
 
 - Retrait du député des listes actives, du quiz et des sièges attribués à Strasbourg et Bruxelles. Décès annoncé le 11 décembre 2026.
