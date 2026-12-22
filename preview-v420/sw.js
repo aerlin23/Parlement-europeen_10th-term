@@ -4,7 +4,7 @@ const MEDIA='pe-offline-official-media-v1';
 const scopePath=new URL(self.registration.scope).pathname;
 const previewName=scopePath.match(/\/(preview-v\d+)\/$/)?.[1];
 const cachePrefix=previewName?'pe-'+previewName+'-':'pe-pwa-';
-const CACHE_VERSION=previewName?cachePrefix+'d8810b044aad':VERSION;
+const CACHE_VERSION=previewName?cachePrefix+'148cb8c0c679':VERSION;
 const CORE=CACHE_VERSION+'-core',PHOTOS=CACHE_VERSION+'-portraits';
 // Portraits d'autres institutions : conserver les réponses distantes, y compris opaques.
 const INSTITUTION_PHOTO_HOSTS=new Set(['www.consilium.europa.eu','irish-presidency.consilium.europa.eu','commons.wikimedia.org','www.europarl.europa.eu','pbs.twimg.com','www.eeas.europa.eu','cor.europa.eu','www.eib.org','www.ombudsman.europa.eu']);
