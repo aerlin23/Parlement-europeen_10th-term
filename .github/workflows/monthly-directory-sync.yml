@@ -26,7 +26,9 @@ jobs:
         run: |
           python - <<'PY'
           import json
-          members=json.load(open("members.json",encoding="utf-8"))
+          from pathlib import Path
+          base=next(iter(sorted(Path(".").glob("preview-v*"))),Path("."))
+          members=json.loads((base/"members.json").read_text(encoding="utf-8"))
           assert 680<=len(members)<=735, "Effectif anormal"
           assert len({str(m["id"]) for m in members})==len(members), "Identifiants dupliqués"
           assert all(m.get("name") and m.get("group") for m in members), "Données essentielles manquantes"
@@ -43,15 +45,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Propose a change only when the MEP list itself changed (not just the check date).
-          if ! git diff --quiet -- members.json; then
-            git add members.json monthly-sync-report.json
+          if ! git diff --quiet -- members.json 'preview-v*/members.json'; then
+            git add -u -- members.json 'preview-v*'
+            git add monthly-sync-report.json
             BRANCH="auto/monthly-directory-${GITHUB_RUN_ID}"
             git switch -c "$BRANCH"
             git commit -m "Proposer la mise à jour mensuelle des députés"
             git push origin "HEAD:refs/heads/$BRANCH"
             gh pr create --base main --head "$BRANCH" \
               --title "Contrôle : synchronisation mensuelle des députés" \
-              --body "Modifications proposées depuis la source du Parlement européen. Vérifier les changements, le rapport et les contrôles qualité avant fusion. Les commissions et fonctions ne sont pas synchronisées."
+              --body "Modifications proposées depuis la source du Parlement européen. Vérifier les changements, le rapport et les contrôles qualité avant fusion. Les commissions sont synchronisées. Les présidences de commission et les coordinateurs à vérifier figurent dans monthly-sync-report.json ; les sièges ne sont pas contrôlés."
           else
             echo "Liste des députés inchangée : aucune proposition."
           fi
@@ -63,7 +66,7 @@ jobs:
           python - <<'PY' > /tmp/changes.txt
           import json
           data=json.load(open("monthly-sync-report.json",encoding="utf-8"))
-          for section in ("newMembers","departedMembers","changedGroups"):
+          for section in ("newMembers","departedMembers","changedGroups","changedCommittees","bureauToReview","coordinatorsToReview"):
               if data.get(section):
                   print(section+":")
                   for value in data[section]:print(" -",value)

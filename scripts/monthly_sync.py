@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Monthly sync of current MEPs from the European Parliament's official XML list.
-Preserves curated committee roles and other metadata for existing members.
+Committee seats come from the EP Open Data portal. Committee chairs and group
+coordinators are only compared: differences go to the report for human review.
+Writes to the test version (preview-vN/) when there is one, else to the live files.
 Fails closed when the source format is unexpected; never empties the directory.
 """
 import json
 import re
+import subprocess
+import sys
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -15,7 +19,11 @@ SOURCE = "https://www.europarl.europa.eu/meps/en/full-list/xml"
 # Backup source (EP Open Data portal), used when the XML list answers empty.
 OPEN_DATA = "https://data.europarl.europa.eu/api/v2/meps/show-current?format=application%2Fld%2Bjson"
 OPEN_DATA_GROUPS = {"PPE","S&D","PfE","ECR","Renew","Verts/ALE","The Left","ESN","NI"}
-MEMBERS = Path("members.json")
+MEP_RECORDS = "https://data.europarl.europa.eu/api/v2/meps/"
+BODIES = "https://data.europarl.europa.eu/api/v2/corporate-bodies/"
+BUREAU = {"CHAIR":"COMMITTEE_CHAIR","CHAIR_VICE":"COMMITTEE_VICE_CHAIR"}
+BASE = next(iter(sorted(Path(".").glob("preview-v*"))),Path("."))
+MEMBERS = BASE/"members.json"
 COUNTRIES = {
  "BE":"Belgium","BG":"Bulgaria","CZ":"Czechia","DK":"Denmark","DE":"Germany",
  "EE":"Estonia","IE":"Ireland","EL":"Greece","GR":"Greece","ES":"Spain",
@@ -130,6 +138,88 @@ def fetch_member_email(mid):
                     return address
     return ""
 
+def fetch_records(url,ids,batch=50,attempts=4,wait=20):
+    """Read several Open Data records per request; the portal limits the request rate."""
+    ids=list(ids)
+    records=[]
+    for start in range(0,len(ids),batch):
+        request=Request(url+",".join(ids[start:start+batch])+"?format=application%2Fld%2Bjson",
+                        headers={"User-Agent":"Vademecum-PE-Data-Check/1.0","Accept":"application/ld+json, application/json;q=0.9"})
+        for attempt in range(1,attempts+1):
+            try:
+                with urlopen(request,timeout=65) as response:
+                    records+=json.load(response).get("data") or []
+                break
+            except (OSError,ValueError):
+                if attempt==attempts:
+                    raise
+                time.sleep(wait*attempt)
+    return records
+
+def read_committees(records,labels,known,today):
+    """Return {mep id: {committee code: set of roles}} for seats held today."""
+    result={}
+    for record in records:
+        seats=result.setdefault(str(record.get("identifier")),{})
+        memberships=record.get("hasMembership") or []
+        for item in memberships if isinstance(memberships,list) else [memberships]:
+            if "/COMMITTEE_PARLIAMENTARY" not in str(item.get("membershipClassification")):
+                continue
+            period=item.get("memberDuring") or {}
+            if period.get("startDate","")>today or period.get("endDate",today)<today:
+                continue
+            code=labels.get(str(item.get("organization","")).rsplit("/",1)[-1])
+            if code not in known:
+                raise ValueError("Unknown committee: "+str(item.get("organization"))+" "+str(code))
+            seats.setdefault(code,set()).add(str(item.get("role","")).rsplit("/",1)[-1])
+    return result
+
+def fetch_committees(ids,known,today):
+    records=fetch_records(MEP_RECORDS,ids)
+    missing=set(ids)-{str(r.get("identifier")) for r in records}
+    if missing:
+        raise ValueError("Open Data records missing: "+", ".join(sorted(missing)))
+    bodies={str(m.get("organization","")).rsplit("/",1)[-1] for r in records for m in r.get("hasMembership") or []
+            if "/COMMITTEE_PARLIAMENTARY" in str(m.get("membershipClassification"))}
+    labels={str(b.get("identifier")):b.get("label") for b in fetch_records(BODIES,sorted(bodies))}
+    return read_committees(records,labels,known,today)
+
+def apply_committees(item,seats,now):
+    """Update the committee list of one member; return a readable change, or None."""
+    target={code:"SUBSTITUTE" if roles<={"MEMBER_SUBSTITUTE"} else "MEMBER" for code,roles in seats.items()}
+    before={c["code"]:c["status"] for c in item.get("committees",[])}
+    if before==target:
+        return None
+    order=[code for code in before if code in target]+sorted(set(target)-set(before))
+    item["committees"]=[{"code":code,"status":target[code],"position":target[code]} for code in order]
+    item["committeesCheckedAt"]=now
+    return {"name":item["name"],"from":before,"to":target}
+
+def review_bureau(members,committees):
+    """Committee chairs and vice-chairs that differ from the official data."""
+    notes=[]
+    for m in members:
+        ours={(f["committee"],f["type"]) for f in m.get("parliamentaryFunctions",[]) if f.get("type") in BUREAU.values()}
+        official={(code,BUREAU[role]) for code,roles in committees[m["id"]].items() for role in roles if role in BUREAU}
+        notes+=[f"{m['name']} : {code} {kind} à ajouter" for code,kind in sorted(official-ours)]
+        notes+=[f"{m['name']} : {code} {kind} à retirer" for code,kind in sorted(ours-official)]
+    return notes
+
+def review_coordinators(entries,members,committees):
+    """Coordinators are not in the official data: list those that cannot be right any more."""
+    by_id={m["id"]:m for m in members}
+    notes=[]
+    for e in entries:
+        m=by_id.get(str(e["id"]))
+        label=f"{m['name'] if m else e['id']} : {e['committee']} ({e['group']})"
+        if m is None:
+            notes.append(label+", n'est plus député")
+        elif m["group"]!=e["group"]:
+            notes.append(label+", siège maintenant dans le groupe "+m["group"])
+        elif e["committee"] not in committees[m["id"]]:
+            notes.append(label+", n'est plus dans la commission")
+    return notes
+
 def load_official():
     """Official XML list first; EP Open Data as a backup. Returns (rows, source)."""
     try:
@@ -186,17 +276,28 @@ def main():
         at=next((i for i,m in enumerate(kept) if (m.get("lastName") or m["name"]).casefold()>key),len(kept))
         kept.insert(at,item)
     updated=kept
+    known=json.loads((BASE/"committees.json").read_text(encoding="utf-8"))
+    committees=fetch_committees([m["id"] for m in updated],known,now)
+    changed_committees=[c for c in (apply_committees(m,committees[m["id"]],now) for m in updated) if c]
+    if len(changed_committees)>150:
+        raise ValueError("Suspicious committee change: "+str(len(changed_committees))+" members")
+    coordinators=json.loads((BASE/"coordinators.json").read_text(encoding="utf-8"))["entries"]
     result={
       "checkedAt":now,"total":len(updated),
       "newMembers":[{"id":m["id"],"name":m["name"]} for m in official if m["id"] in additions],
       "departedMembers":[{"id":mid,"name":old[mid]["name"]} for mid in departures],
       "changedGroups":changed_groups,
-      "scope":"Current roster, names, countries and political groups. Committee positions and functions unchanged pending official cross-check."
+      "changedCommittees":changed_committees,
+      "bureauToReview":review_bureau(updated,committees),
+      "coordinatorsToReview":review_coordinators(coordinators,updated,committees),
+      "scope":"Roster, names, countries, groups and committee seats. Committee chairs and coordinators are listed for review, never changed. Hemicycle seats are not checked."
     }
     Path("monthly-sync-report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     # Only the date of the check changed? Leave members.json untouched.
     if updated!=current:
         MEMBERS.write_text(json.dumps(updated,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        if BASE!=Path("."):
+            subprocess.run([sys.executable,"scripts/version_test.py","sceller"],check=True)
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":

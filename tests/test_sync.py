@@ -59,5 +59,43 @@ class MonthlySyncContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_official(root)
 
+def record(mid,*seats):
+    return {"identifier":mid,"hasMembership":[{"organization":"org/"+org,"role":"def/ep-roles/"+role,
+        "membershipClassification":"def/ep-entities/COMMITTEE_PARLIAMENTARY_STANDING",
+        "memberDuring":dict(zip(("startDate","endDate"),period))} for org,role,*period in seats]}
+
+class CommitteeSync(unittest.TestCase):
+    TODAY="2026-12-22"
+
+    def read(self,*records):
+        return sync.read_committees(records,{"1":"ENVI","2":"AGRI","9":"XXXX"},{"ENVI","AGRI"},self.TODAY)
+
+    def test_only_current_seats_are_kept(self):
+        seats=self.read(record("5",("1","MEMBER","2026-12-16"),("1","CHAIR","2026-12-16"),
+                               ("2","MEMBER","2024-07-19","2026-12-15"),("2","MEMBER","2027-01-01")))
+        self.assertEqual(seats,{"5":{"ENVI":{"MEMBER","CHAIR"}}})
+
+    def test_unknown_committee_fails_closed(self):
+        with self.assertRaises(ValueError):
+            self.read(record("5",("9","MEMBER","2026-01-01")))
+
+    def test_apply_updates_and_keeps_order(self):
+        m={"name":"A","committees":[{"code":c,"status":s,"position":s} for c,s in (("PECH","MEMBER"),("ENVI","SUBSTITUTE"))]}
+        change=sync.apply_committees(m,{"AGRI":{"MEMBER_SUBSTITUTE"},"ENVI":{"MEMBER"}},self.TODAY)
+        self.assertEqual([(c["code"],c["status"]) for c in m["committees"]],[("ENVI","MEMBER"),("AGRI","SUBSTITUTE")])
+        self.assertEqual(change["from"],{"PECH":"MEMBER","ENVI":"SUBSTITUTE"})
+        self.assertIsNone(sync.apply_committees(m,{"AGRI":{"MEMBER_SUBSTITUTE"},"ENVI":{"MEMBER"}},self.TODAY))
+
+    def test_coordinators_are_reported_not_changed(self):
+        members=[{"id":"1","name":"A","group":"ESN"},{"id":"2","name":"B","group":"PPE"},{"id":"3","name":"C","group":"PPE"}]
+        entries=[{"id":i,"committee":"ENVI","group":"PPE"} for i in ("1","2","3","4")]
+        notes=sync.review_coordinators(entries,members,{"1":{"ENVI":{"MEMBER"}},"2":{},"3":{"ENVI":{"MEMBER"}}})
+        self.assertEqual(len(notes),3)
+
+    def test_bureau_differences_are_reported(self):
+        members=[{"id":"1","name":"A","parliamentaryFunctions":[{"type":"COMMITTEE_CHAIR","committee":"ENVI"}]}]
+        self.assertEqual(sync.review_bureau(members,{"1":{"ENVI":{"CHAIR","MEMBER"}}}),[])
+        self.assertEqual(len(sync.review_bureau(members,{"1":{"ENVI":{"CHAIR_VICE","MEMBER"}}})),2)
+
 if __name__=="__main__":
     unittest.main()

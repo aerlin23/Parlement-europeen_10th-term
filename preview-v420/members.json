@@ -181,8 +181,8 @@
       },
       {
         "code": "PECH",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
+        "status": "MEMBER",
+        "position": "MEMBER"
       },
       {
         "code": "HOUS",
@@ -191,7 +191,7 @@
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "headOfDelegation": true,
     "headSource": "https://www.reneweuropegroup.eu/our-parties",
     "headCheckedAt": "2026-11-14",
@@ -2000,15 +2000,10 @@
         "code": "LIBE",
         "status": "MEMBER",
         "position": "MEMBER"
-      },
-      {
-        "code": "AFCO",
-        "status": "MEMBER",
-        "position": "MEMBER"
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "headOfDelegation": true,
     "headSource": "https://www.eppgroup.eu/what-we-do/with-eu-countries/france",
     "headCheckedAt": "2026-11-14",
@@ -3400,8 +3395,8 @@
       },
       {
         "code": "SANT",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
+        "status": "MEMBER",
+        "position": "MEMBER"
       },
       {
         "code": "REGI",
@@ -3410,7 +3405,7 @@
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "marie-luce.brasier-clain@europarl.europa.eu"
   },
   {
@@ -4100,11 +4095,6 @@
         "position": "MEMBER"
       },
       {
-        "code": "IMCO",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
-      },
-      {
         "code": "LIBE",
         "status": "MEMBER",
         "position": "MEMBER"
@@ -4116,7 +4106,7 @@
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "jaroslav.bzoch@europarl.europa.eu"
   },
   {
@@ -5172,9 +5162,20 @@
     "coordinators": [],
     "isBureau": false,
     "headOfDelegation": false,
-    "committees": [],
+    "committees": [
+      {
+        "code": "ENVI",
+        "status": "SUBSTITUTE",
+        "position": "SUBSTITUTE"
+      },
+      {
+        "code": "INTA",
+        "status": "MEMBER",
+        "position": "MEMBER"
+      }
+    ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "toni.comin@europarl.europa.eu"
   },
   {
@@ -6738,18 +6739,13 @@
     "headOfDelegation": false,
     "committees": [
       {
-        "code": "ENVI",
-        "status": "MEMBER",
-        "position": "MEMBER"
-      },
-      {
-        "code": "SANT",
-        "status": "MEMBER",
-        "position": "MEMBER"
+        "code": "JURI",
+        "status": "SUBSTITUTE",
+        "position": "SUBSTITUTE"
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "ondrej.dostal@europarl.europa.eu"
   },
   {
@@ -7869,13 +7865,13 @@
       },
       {
         "code": "ENVI",
-        "status": "MEMBER",
-        "position": "MEMBER"
+        "status": "SUBSTITUTE",
+        "position": "SUBSTITUTE"
       },
       {
         "code": "SANT",
         "status": "MEMBER",
-        "position": "VICE_CHAIR"
+        "position": "MEMBER"
       },
       {
         "code": "AGRI",
@@ -7894,7 +7890,7 @@
         "protocolRankSource": "https://www.europarl.europa.eu/pdfs/news/expert/2024/7/press_release/20240722IPR22991/20240722IPR22991_en.pdf"
       }
     ],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "emmanouil.fragkos@europarl.europa.eu"
   },
   {
@@ -8637,12 +8633,17 @@
       {
         "code": "IMCO",
         "status": "MEMBER",
-        "position": "VICE_CHAIR"
+        "position": "MEMBER"
       },
       {
         "code": "AFCO",
         "status": "SUBSTITUTE",
         "position": "SUBSTITUTE"
+      },
+      {
+        "code": "ENVI",
+        "status": "MEMBER",
+        "position": "MEMBER"
       }
     ],
     "parliamentaryFunctions": [
@@ -8656,7 +8657,7 @@
         "protocolRankSource": "https://www.europarl.europa.eu/pdfs/news/expert/2024/7/press_release/20240722IPR22991/20240722IPR22991_en.pdf"
       }
     ],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "kamila.gasiuk-pihowicz@europarl.europa.eu"
   },
   {
@@ -10489,18 +10490,13 @@
         "position": "SUBSTITUTE"
       },
       {
-        "code": "DEVE",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
-      },
-      {
         "code": "BUDG",
         "status": "MEMBER",
         "position": "MEMBER"
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "andrzej.halicki@europarl.europa.eu"
   },
   {
@@ -11280,9 +11276,15 @@
     "membershipCheckedAt": "2026-11-06",
     "role": "",
     "coordinators": [],
-    "committees": [],
+    "committees": [
+      {
+        "code": "AFCO",
+        "status": "MEMBER",
+        "position": "MEMBER"
+      }
+    ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "brice.hortefeux@europarl.europa.eu"
   },
   {
@@ -13284,9 +13286,25 @@
     "group": "PfE",
     "groupLabel": "Patriots for Europe Group",
     "membershipSource": "https://www.europarl.europa.eu/meps/en/full-list/xml",
-    "committees": [],
+    "committees": [
+      {
+        "code": "EMPL",
+        "status": "MEMBER",
+        "position": "MEMBER"
+      },
+      {
+        "code": "IMCO",
+        "status": "SUBSTITUTE",
+        "position": "SUBSTITUTE"
+      },
+      {
+        "code": "SANT",
+        "status": "SUBSTITUTE",
+        "position": "SUBSTITUTE"
+      }
+    ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "katerina.konecna@europarl.europa.eu"
   },
   {
@@ -13350,11 +13368,6 @@
     "coordinators": [],
     "committees": [
       {
-        "code": "ENVI",
-        "status": "MEMBER",
-        "position": "MEMBER"
-      },
-      {
         "code": "SANT",
         "status": "SUBSTITUTE",
         "position": "SUBSTITUTE"
@@ -13363,6 +13376,11 @@
         "code": "FEMM",
         "status": "MEMBER",
         "position": "MEMBER"
+      },
+      {
+        "code": "DEVE",
+        "status": "SUBSTITUTE",
+        "position": "SUBSTITUTE"
       }
     ],
     "parliamentaryFunctions": [
@@ -13376,7 +13394,7 @@
         "protocolRankSource": "https://www.europarl.europa.eu/news/en/press-room/20240710IPR22814/parlament-si-zvolil-nove-predsednictvo"
       }
     ],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "ewabozena.kopacz@europarl.europa.eu"
   },
   {
@@ -15607,12 +15625,7 @@
       {
         "code": "EMPL",
         "status": "MEMBER",
-        "position": "VICE_CHAIR"
-      },
-      {
-        "code": "FEMM",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
+        "position": "MEMBER"
       },
       {
         "code": "HOUS",
@@ -15631,7 +15644,7 @@
         "protocolRankSource": "https://www.europarl.europa.eu/pdfs/news/expert/2024/7/press_release/20240722IPR22991/20240722IPR22991_en.pdf"
       }
     ],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "jagna.marczulajtis-walczak@europarl.europa.eu"
   },
   {
@@ -19436,10 +19449,20 @@
         "code": "PETI",
         "status": "SUBSTITUTE",
         "position": "SUBSTITUTE"
+      },
+      {
+        "code": "IMCO",
+        "status": "MEMBER",
+        "position": "MEMBER"
+      },
+      {
+        "code": "INTA",
+        "status": "SUBSTITUTE",
+        "position": "SUBSTITUTE"
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "alvise.perez@europarl.europa.eu"
   },
   {
@@ -20258,12 +20281,12 @@
       },
       {
         "code": "SANT",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
+        "status": "MEMBER",
+        "position": "MEMBER"
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "friedrich.puerner@europarl.europa.eu"
   },
   {
@@ -22666,8 +22689,8 @@
     "committees": [
       {
         "code": "ENVI",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
+        "status": "MEMBER",
+        "position": "MEMBER"
       },
       {
         "code": "PECH",
@@ -22681,7 +22704,7 @@
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "headOfDelegation": true,
     "headSource": "https://ecrgroup.eu/ecr/structure",
     "headCheckedAt": "2026-11-14",
@@ -23600,18 +23623,13 @@
         "position": "MEMBER"
       },
       {
-        "code": "JURI",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
-      },
-      {
         "code": "PETI",
         "status": "MEMBER",
         "position": "MEMBER"
       }
     ],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "marcin.sypniewski@europarl.europa.eu"
   },
   {

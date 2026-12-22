@@ -1,13 +1,221 @@
 {
-  "checkedAt": "2026-12-07",
+  "checkedAt": "2026-12-22",
   "total": 719,
   "newMembers": [],
-  "departedMembers": [
+  "departedMembers": [],
+  "changedGroups": [],
+  "changedCommittees": [
     {
-      "id": "214839",
-      "name": "Emma YTTERELL"
+      "name": "Oihane AGIRREGOITIA MARTÍNEZ",
+      "from": {
+        "ITRE": "MEMBER",
+        "TRAN": "MEMBER",
+        "PECH": "SUBSTITUTE",
+        "HOUS": "SUBSTITUTE"
+      },
+      "to": {
+        "HOUS": "SUBSTITUTE",
+        "ITRE": "MEMBER",
+        "TRAN": "MEMBER",
+        "PECH": "MEMBER"
+      }
+    },
+    {
+      "name": "François-Xavier BELLAMY",
+      "from": {
+        "ENVI": "SUBSTITUTE",
+        "ITRE": "SUBSTITUTE",
+        "LIBE": "MEMBER",
+        "AFCO": "MEMBER"
+      },
+      "to": {
+        "ENVI": "SUBSTITUTE",
+        "LIBE": "MEMBER",
+        "ITRE": "SUBSTITUTE"
+      }
+    },
+    {
+      "name": "Marie-Luce BRASIER-CLAIN",
+      "from": {
+        "ENVI": "MEMBER",
+        "SANT": "SUBSTITUTE",
+        "REGI": "SUBSTITUTE"
+      },
+      "to": {
+        "SANT": "MEMBER",
+        "REGI": "SUBSTITUTE",
+        "ENVI": "MEMBER"
+      }
+    },
+    {
+      "name": "Jaroslav BŽOCH",
+      "from": {
+        "AFET": "MEMBER",
+        "IMCO": "SUBSTITUTE",
+        "LIBE": "MEMBER",
+        "EUDS": "MEMBER"
+      },
+      "to": {
+        "LIBE": "MEMBER",
+        "EUDS": "MEMBER",
+        "AFET": "MEMBER"
+      }
+    },
+    {
+      "name": "Antoni COMÍN I OLIVERES",
+      "from": {},
+      "to": {
+        "ENVI": "SUBSTITUTE",
+        "INTA": "MEMBER"
+      }
+    },
+    {
+      "name": "Ondřej DOSTÁL",
+      "from": {
+        "ENVI": "MEMBER",
+        "SANT": "MEMBER"
+      },
+      "to": {
+        "JURI": "SUBSTITUTE"
+      }
+    },
+    {
+      "name": "Emmanouil FRAGKOS",
+      "from": {
+        "AFET": "SUBSTITUTE",
+        "DROI": "MEMBER",
+        "INTA": "SUBSTITUTE",
+        "ENVI": "MEMBER",
+        "SANT": "MEMBER",
+        "AGRI": "SUBSTITUTE"
+      },
+      "to": {
+        "INTA": "SUBSTITUTE",
+        "AFET": "SUBSTITUTE",
+        "ENVI": "SUBSTITUTE",
+        "SANT": "MEMBER",
+        "DROI": "MEMBER",
+        "AGRI": "SUBSTITUTE"
+      }
+    },
+    {
+      "name": "Kamila GASIUK-PIHOWICZ",
+      "from": {
+        "ITRE": "SUBSTITUTE",
+        "IMCO": "MEMBER",
+        "AFCO": "SUBSTITUTE"
+      },
+      "to": {
+        "IMCO": "MEMBER",
+        "AFCO": "SUBSTITUTE",
+        "ENVI": "MEMBER",
+        "ITRE": "SUBSTITUTE"
+      }
+    },
+    {
+      "name": "Andrzej HALICKI",
+      "from": {
+        "AFET": "SUBSTITUTE",
+        "DEVE": "SUBSTITUTE",
+        "BUDG": "MEMBER"
+      },
+      "to": {
+        "BUDG": "MEMBER",
+        "AFET": "SUBSTITUTE"
+      }
+    },
+    {
+      "name": "Brice HORTEFEUX",
+      "from": {},
+      "to": {
+        "AFCO": "MEMBER"
+      }
+    },
+    {
+      "name": "Kateřina KONEČNÁ",
+      "from": {},
+      "to": {
+        "IMCO": "SUBSTITUTE",
+        "SANT": "SUBSTITUTE",
+        "EMPL": "MEMBER"
+      }
+    },
+    {
+      "name": "Ewa KOPACZ",
+      "from": {
+        "ENVI": "MEMBER",
+        "SANT": "SUBSTITUTE",
+        "FEMM": "MEMBER"
+      },
+      "to": {
+        "FEMM": "MEMBER",
+        "DEVE": "SUBSTITUTE",
+        "SANT": "SUBSTITUTE"
+      }
+    },
+    {
+      "name": "Jagna MARCZUŁAJTIS-WALCZAK",
+      "from": {
+        "EMPL": "MEMBER",
+        "FEMM": "SUBSTITUTE",
+        "HOUS": "MEMBER"
+      },
+      "to": {
+        "EMPL": "MEMBER",
+        "HOUS": "MEMBER"
+      }
+    },
+    {
+      "name": "Alvise PÉREZ",
+      "from": {
+        "PETI": "SUBSTITUTE"
+      },
+      "to": {
+        "PETI": "SUBSTITUTE",
+        "INTA": "SUBSTITUTE",
+        "IMCO": "MEMBER"
+      }
+    },
+    {
+      "name": "Friedrich PÜRNER",
+      "from": {
+        "ECON": "MEMBER",
+        "ENVI": "SUBSTITUTE",
+        "SANT": "SUBSTITUTE"
+      },
+      "to": {
+        "ECON": "MEMBER",
+        "ENVI": "SUBSTITUTE",
+        "SANT": "MEMBER"
+      }
+    },
+    {
+      "name": "Sander SMIT",
+      "from": {
+        "ENVI": "SUBSTITUTE",
+        "PECH": "SUBSTITUTE",
+        "AFCO": "MEMBER"
+      },
+      "to": {
+        "ENVI": "MEMBER",
+        "PECH": "SUBSTITUTE",
+        "AFCO": "MEMBER"
+      }
+    },
+    {
+      "name": "Marcin SYPNIEWSKI",
+      "from": {
+        "ITRE": "MEMBER",
+        "JURI": "SUBSTITUTE",
+        "PETI": "MEMBER"
+      },
+      "to": {
+        "ITRE": "MEMBER",
+        "PETI": "MEMBER"
+      }
     }
   ],
-  "changedGroups": [],
-  "scope": "Current roster, names, countries and political groups. Committee positions and functions unchanged pending official cross-check."
+  "bureauToReview": [],
+  "coordinatorsToReview": [],
+  "scope": "Roster, names, countries, groups and committee seats. Committee chairs and coordinators are listed for review, never changed. Hemicycle seats are not checked."
 }
