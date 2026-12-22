@@ -14349,31 +14349,20 @@
     "name": "Luis-Vicențiu LAZARUS",
     "lastName": "Lazarus",
     "country": "Romania",
-    "group": "NI",
-    "groupLabel": "Non-attached Members",
+    "group": "ESN",
+    "groupLabel": "Europe of Sovereign Nations Group",
     "gender": "MALE",
     "genderSource": "https://data.europarl.europa.eu/api/v2/meps/show-current",
     "genderCheckedAt": "2026-11-06",
-    "membershipSource": "https://www.europarl.europa.eu/meps/en/full-list/xml",
-    "membershipCheckedAt": "2026-11-06",
+    "membershipSource": "https://data.europarl.europa.eu/api/v2/meps/257118",
+    "membershipCheckedAt": "2026-12-22",
     "role": "",
     "coordinators": [],
     "isBureau": false,
     "headOfDelegation": false,
-    "committees": [
-      {
-        "code": "TRAN",
-        "status": "MEMBER",
-        "position": "MEMBER"
-      },
-      {
-        "code": "AGRI",
-        "status": "SUBSTITUTE",
-        "position": "SUBSTITUTE"
-      }
-    ],
+    "committees": [],
     "parliamentaryFunctions": [],
-    "committeesCheckedAt": "2026-11-06",
+    "committeesCheckedAt": "2026-12-22",
     "email": "luis.lazarus@europarl.europa.eu"
   },
   {
