@@ -13,6 +13,8 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+from http.client import HTTPException
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 SOURCE = "https://www.europarl.europa.eu/meps/en/full-list/xml"
@@ -22,6 +24,8 @@ OPEN_DATA_GROUPS = {"PPE","S&D","PfE","ECR","Renew","Verts/ALE","The Left","ESN"
 MEP_RECORDS = "https://data.europarl.europa.eu/api/v2/meps/"
 BODIES = "https://data.europarl.europa.eu/api/v2/corporate-bodies/"
 BUREAU = {"CHAIR":"COMMITTEE_CHAIR","CHAIR_VICE":"COMMITTEE_VICE_CHAIR"}
+# Exit code telling the workflow that the sources are down and a later run should retry.
+EXIT_UNAVAILABLE = 75
 BASE = next(iter(sorted(Path(".").glob("preview-v*"))),Path("."))
 MEMBERS = BASE/"members.json"
 COUNTRIES = {
@@ -45,6 +49,29 @@ GROUPS = {
  "Non-attached Members":"NI",
  "Non-attached":"NI",
 }
+
+class SourceUnavailable(RuntimeError):
+    """The EP servers are down for now; nothing suggests that the data or format changed."""
+
+def is_outage(error):
+    if isinstance(error,HTTPError):
+        return error.code>=500 or error.code==429
+    return isinstance(error,(OSError,HTTPException))
+
+def read_json(request,attempts=4,wait=20):
+    """Read one Open Data answer, retrying while the portal is down or limits the request rate."""
+    for attempt in range(1,attempts+1):
+        try:
+            with urlopen(request,timeout=65) as response:
+                return json.loads(response.read(65_000_000))
+        except (OSError,HTTPException,ValueError) as error:
+            print(f"Open Data attempt {attempt}/{attempts} failed: {error}",flush=True)
+            if attempt==attempts:
+                if is_outage(error):
+                    raise SourceUnavailable(f"EP Open Data unavailable after {attempts} attempts ({error}); existing data left unchanged") from error
+                raise
+            time.sleep(wait*attempt)
+
 def text(node, *names):
     for name in names:
         for child in node.iter():
@@ -117,9 +144,7 @@ def read_open_data(payload):
 
 def fetch_open_data():
     request=Request(OPEN_DATA,headers={"User-Agent":"Vademecum-PE-Data-Check/1.0","Accept":"application/ld+json, application/json;q=0.9"})
-    with urlopen(request,timeout=65) as response:
-        data=response.read(65_000_000)
-    return read_open_data(json.loads(data))
+    return read_open_data(read_json(request))
 
 def fetch_member_email(mid):
     """Use the published mailbox on the individual EP Open Data record."""
@@ -138,22 +163,14 @@ def fetch_member_email(mid):
                     return address
     return ""
 
-def fetch_records(url,ids,batch=50,attempts=4,wait=20):
-    """Read several Open Data records per request; the portal limits the request rate."""
+def fetch_records(url,ids,batch=50):
+    """Read several Open Data records per request."""
     ids=list(ids)
     records=[]
     for start in range(0,len(ids),batch):
         request=Request(url+",".join(ids[start:start+batch])+"?format=application%2Fld%2Bjson",
                         headers={"User-Agent":"Vademecum-PE-Data-Check/1.0","Accept":"application/ld+json, application/json;q=0.9"})
-        for attempt in range(1,attempts+1):
-            try:
-                with urlopen(request,timeout=65) as response:
-                    records+=json.load(response).get("data") or []
-                break
-            except (OSError,ValueError):
-                if attempt==attempts:
-                    raise
-                time.sleep(wait*attempt)
+        records+=read_json(request).get("data") or []
     return records
 
 def read_committees(records,labels,known,today):
@@ -301,4 +318,8 @@ def main():
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":
-    main()
+    try:
+        main()
+    except SourceUnavailable as error:
+        print(error,flush=True)
+        sys.exit(EXIT_UNAVAILABLE)
