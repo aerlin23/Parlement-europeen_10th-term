@@ -1,6 +1,8 @@
+import io
 import unittest
 import xml.etree.ElementTree as ET
 from unittest import mock
+from urllib.error import HTTPError
 import scripts.monthly_sync as sync
 from scripts.monthly_sync import read_official, read_open_data
 
@@ -36,6 +38,21 @@ class MonthlySyncContract(unittest.TestCase):
         self.assertEqual(source,sync.OPEN_DATA)
         self.assertEqual(len(rows),700)
 
+    def http_error(self,code):
+        return HTTPError("https://example.invalid",code,"error",{},None)
+    def test_open_data_outage_is_retried(self):
+        answers=[self.http_error(503),io.BytesIO(b'{"data": []}')]
+        with mock.patch.object(sync,"urlopen",side_effect=answers),mock.patch.object(sync.time,"sleep") as sleep:
+            self.assertEqual(sync.read_json("request"),{"data":[]})
+        sleep.assert_called_once_with(20)
+    def test_lasting_outage_is_told_apart_from_a_changed_source(self):
+        with mock.patch.object(sync.time,"sleep"):
+            with mock.patch.object(sync,"urlopen",side_effect=self.http_error(503)):
+                with self.assertRaises(sync.SourceUnavailable):
+                    sync.fetch_open_data()
+            with mock.patch.object(sync,"urlopen",side_effect=self.http_error(404)):
+                with self.assertRaises(HTTPError):
+                    sync.fetch_open_data()
     def test_official_fixture_is_recognized(self):
         parsed=read_official(sample_xml())
         self.assertEqual(len(parsed),700)
